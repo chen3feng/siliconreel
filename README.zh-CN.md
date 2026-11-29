@@ -110,7 +110,7 @@ CLI / HTTP ──► FastAPI ──► SQLite 队列 ──► 串行 worker ─
 | [docs/architecture.zh-CN.md](docs/architecture.zh-CN.md) | 分层、数据模型、任务生命周期、失败处理 |
 | [docs/configuration.zh-CN.md](docs/configuration.zh-CN.md) | 所有环境变量与默认值 |
 | [docs/platforms.zh-CN.md](docs/platforms.zh-CN.md) | 当前 macOS、Windows 计划、哪些层可移植 |
-| [CONTRIBUTING.md](CONTRIBUTING.md) | 开发环境、检查项、提交规范 |
+| [CONTRIBUTING.zh-CN.md](CONTRIBUTING.zh-CN.md) | 开发环境、检查项、提交规范 |
 
 ## 开发
 
