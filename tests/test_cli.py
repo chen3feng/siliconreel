@@ -7,6 +7,7 @@ from pathlib import Path
 
 import pytest
 
+from siliconreel import __version__
 from siliconreel.__main__ import main
 from siliconreel.db import Store
 
@@ -15,7 +16,7 @@ def test_version_exits(capsys: pytest.CaptureFixture[str]) -> None:
     with pytest.raises(SystemExit) as raised:
         main(["--version"])
     assert raised.value.code == 0
-    assert "siliconreel 0.1.0" in capsys.readouterr().out
+    assert f"siliconreel {__version__}" in capsys.readouterr().out
 
 
 def test_system_prints_json(capsys: pytest.CaptureFixture[str]) -> None:

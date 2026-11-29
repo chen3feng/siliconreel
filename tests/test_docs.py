@@ -10,6 +10,7 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
+from siliconreel import __version__
 from siliconreel.i18n import SUPPORTED_LOCALES, catalog, catalog_keys
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -67,6 +68,7 @@ def test_pyproject_declares_mit_and_entry_point() -> None:
     text = (ROOT / "pyproject.toml").read_text(encoding="utf-8")
     assert 'license = { text = "MIT" }' in text
     assert 'siliconreel = "siliconreel.__main__:main"' in text
+    assert f'version = "{__version__}"' in text, "pyproject and __init__ versions drifted"
 
 
 def test_license_file_is_mit() -> None:

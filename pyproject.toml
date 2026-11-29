@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "siliconreel"
-version = "0.1.0"
+version = "0.2.0"
 description = "Local video-generation studio for Apple Silicon: queue, run, compare and upscale clips from MiniMax-H3, LTX-2.5 and Wan 2.2."
 readme = "README.md"
 license = { text = "MIT" }

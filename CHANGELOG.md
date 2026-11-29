@@ -4,6 +4,22 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project
 adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.2.0] - 2026-11-29
+
+### Added
+
+- Web UI served at `/`: model cards with live availability, a composer with
+  debounced preflight, job progress with stage labels, log viewer, inline
+  video preview, cancel/retry, English/Chinese switching and light/dark
+  themes. Plain HTML, CSS and a vendored Alpine.js — no build step, no CDN.
+- `/static` serves the UI from the package, so a wheel install includes it.
+- `ui.*` message keys in both catalogs; `tests/test_web.py` fails on a key the
+  UI uses but the catalog lacks, and on a key nobody uses.
+
+### Changed
+
+- `GET /` now serves the UI; the REST documentation stays at `/docs`.
+
 ## [0.1.0] - 2026-11-29
 
 ### Added
@@ -26,3 +42,4 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Bilingual documentation (English entry point, Chinese mirror).
 
 [0.1.0]: https://github.com/chen3feng/siliconreel/releases/tag/v0.1.0
+[0.2.0]: https://github.com/chen3feng/siliconreel/releases/tag/v0.2.0
