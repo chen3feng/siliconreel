@@ -80,6 +80,11 @@
                   </span>
                   <span class="model-desc" x-text="model.description"></span>
                   <span class="model-meta" x-text="modelMeta(model)"></span>
+                  <ul class="model-issues" x-show="model.issues.length > 0">
+                    <template x-for="issue in model.issues" :key="issue.code + issue.message">
+                      <li x-text="issue.message"></li>
+                    </template>
+                  </ul>
                 </button>
               </template>
             </div>
@@ -136,7 +141,7 @@
                 min="16"
                 step="16"
                 x-model.number="form.width"
-                :aria-label="'width'"
+                :aria-label="t('ui.width')"
                 @input="schedulePreflight()"
               />
               <span class="times" aria-hidden="true">×</span>
@@ -145,7 +150,7 @@
                 min="16"
                 step="16"
                 x-model.number="form.height"
-                :aria-label="'height'"
+                :aria-label="t('ui.height')"
                 @input="schedulePreflight()"
               />
             </div>
@@ -345,8 +350,8 @@
               <video :src="'/api/v1/files/' + asset.id" controls preload="metadata"></video>
               <figcaption>
                 <span x-text="asset.width + ' × ' + asset.height"></span>
-                <span x-text="asset.frames + ' f'"></span>
-                <span x-text="asset.duration_s.toFixed(2) + ' s'"></span>
+                <span x-text="t('ui.frames_count', { n: asset.frames })"></span>
+                <span x-text="t('ui.seconds', { n: asset.duration_s.toFixed(2) })"></span>
                 <a :href="'/api/v1/files/' + asset.id" download x-text="t('ui.download')"></a>
               </figcaption>
             </figure>

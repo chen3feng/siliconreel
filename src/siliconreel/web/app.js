@@ -88,6 +88,7 @@ function reel() {
     _preflightTimer: null,
     _toastTimer: null,
     _preflightToken: 0,
+    _lastLogStatus: {},
 
     // ------------------------------------------------------------- lifecycle
 
@@ -107,8 +108,23 @@ function reel() {
       try {
         await this.loadJobs();
         this.system = await this.request("/api/v1/system");
+        await this.refreshOpenLogs();
       } catch {
         /* A transient failure keeps the last good snapshot on screen. */
+      }
+    },
+
+    /** Follow a log while its job is still moving; load once when it stops. */
+    async refreshOpenLogs() {
+      const open = new Set(
+        this.jobs.filter((job) => this.showLog[job.id]).map((job) => job.id),
+      );
+      if (this.detailJob) open.add(this.detailJob.id);
+      for (const job of this.jobs) {
+        if (!open.has(job.id)) continue;
+        if (this.terminal(job) && this._lastLogStatus[job.id] === job.status) continue;
+        await this.loadLog(job.id);
+        this._lastLogStatus[job.id] = job.status;
       }
     },
 
@@ -402,7 +418,11 @@ function reel() {
 
     jobSpec(job) {
       const request = job.request;
-      return request.width + "×" + request.height + " · " + request.frames + "f";
+      return this.t("ui.job_spec", {
+        width: request.width,
+        height: request.height,
+        frames: request.frames,
+      });
     },
 
     modelName(key) {
