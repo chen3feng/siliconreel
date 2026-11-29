@@ -15,7 +15,8 @@ from pathlib import Path
 from typing import Any
 
 from fastapi import FastAPI, HTTPException, Query, Request
-from fastapi.responses import FileResponse, PlainTextResponse, RedirectResponse
+from fastapi.responses import FileResponse, PlainTextResponse
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ConfigDict, Field
 
 from siliconreel import __version__
@@ -35,6 +36,7 @@ from siliconreel.settings import Settings
 from siliconreel.worker import Worker
 
 MAX_LOG_BYTES = 256 * 1024
+WEB_DIR = Path(__file__).parent / "web"
 
 
 class JobCreate(BaseModel):
@@ -144,8 +146,12 @@ def create_app(
     # ------------------------------------------------------------ meta
 
     @app.get("/", include_in_schema=False)
-    async def index() -> RedirectResponse:
-        return RedirectResponse("/docs")
+    async def index() -> FileResponse:
+        return FileResponse(WEB_DIR / "index.html", media_type="text/html")
+
+    # The UI is a handful of static files with no build step; serving them from
+    # the package keeps ``pip install`` and ``git clone`` byte-identical.
+    app.mount("/static", StaticFiles(directory=WEB_DIR), name="static")
 
     @app.get("/api/v1/health")
     async def health() -> dict[str, str]:

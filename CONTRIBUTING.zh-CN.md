@@ -47,6 +47,21 @@ pytest --cov
 5. 新增测试模块，覆盖每种支持模式的命令行。
 6. 在两份配置文档中记录新增的环境变量。
 
+## Web 界面
+
+界面位于 `src/siliconreel/web/`：`index.html`、`app.js`、`styles.css` 与随包
+分发的 `vendor/alpine.min.js`。这里刻意没有构建步骤、没有包管理器、没有 CDN，
+因此页面可离线使用，也会随 wheel 一起发布。
+
+- 运行 `siliconreel serve`，打开 <http://127.0.0.1:8765/>。
+- 界面文案就是两份目录中的 `ui.*`。`tests/test_web.py` 会在"用了缺失的 key"
+  或"声明了没人用的 key"时失败。
+- 保持服务端为唯一权威：不要在 JavaScript 里重写帧数或分辨率规则，调用
+  `/api/v1/preflight` 并渲染它返回的问题。
+- `app.js` 必须先于 Alpine 加载；随包分发的构建一执行就会启动。`index.html`
+  已保证这个顺序。
+- 升级 Alpine 时替换 vendored 文件，并在提交信息中写明版本。
+
 ## 提交信息
 
 使用祈使句、带作用域的主语：

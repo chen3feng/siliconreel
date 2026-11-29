@@ -1,0 +1,363 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <title>SiliconReel</title>
+    <link rel="stylesheet" href="/static/styles.css" />
+    <!-- app.js must define window.reel before Alpine starts. Alpine's CDN
+         build initialises as soon as it runs (deferred scripts see
+         readyState "interactive"), so it has to be the last script. -->
+    <script defer src="/static/app.js"></script>
+    <script defer src="/static/vendor/alpine.min.js"></script>
+  </head>
+  <body x-data="reel()" x-init="init()" x-cloak>
+    <header class="topbar">
+      <div class="brand">
+        <span class="logo" aria-hidden="true">◐</span>
+        <div class="brand-text">
+          <h1>SiliconReel</h1>
+          <p x-text="t('app.tagline')"></p>
+        </div>
+      </div>
+
+      <div class="topbar-right">
+        <dl class="system" x-show="system" aria-live="polite">
+          <div>
+            <dt x-text="t('ui.platform')"></dt>
+            <dd x-text="system?.host?.platform ?? '—'"></dd>
+          </div>
+          <div>
+            <dt x-text="t('ui.memory')"></dt>
+            <dd x-text="memoryLabel()"></dd>
+          </div>
+          <div>
+            <dt x-text="t('ui.disk')"></dt>
+            <dd x-text="diskLabel()"></dd>
+          </div>
+          <div>
+            <dt x-text="t('ui.queue')"></dt>
+            <dd x-text="queueLabel()"></dd>
+          </div>
+        </dl>
+
+        <label class="lang">
+          <span class="sr-only" x-text="t('ui.language')"></span>
+          <select x-model="localeChoice" @change="setLocale($event.target.value)">
+            <option value="auto" x-text="t('ui.auto')"></option>
+            <option value="en">English</option>
+            <option value="zh-CN">简体中文</option>
+          </select>
+        </label>
+      </div>
+    </header>
+
+    <main class="layout">
+      <section class="panel composer" aria-labelledby="composer-title">
+        <h2 id="composer-title" x-text="t('ui.new_job')"></h2>
+
+        <form @submit.prevent="submit()">
+          <fieldset class="field">
+            <legend x-text="t('ui.model')"></legend>
+            <div class="models">
+              <template x-for="model in models" :key="model.key">
+                <button
+                  type="button"
+                  class="model"
+                  :class="{ selected: form.model === model.key }"
+                  :disabled="!model.available"
+                  :aria-pressed="form.model === model.key"
+                  @click="selectModel(model.key)"
+                >
+                  <span class="model-head">
+                    <span class="model-name" x-text="model.name"></span>
+                    <span
+                      class="model-flag"
+                      x-show="!model.available"
+                      x-text="t('ui.model_unavailable')"
+                    ></span>
+                  </span>
+                  <span class="model-desc" x-text="model.description"></span>
+                  <span class="model-meta" x-text="modelMeta(model)"></span>
+                </button>
+              </template>
+            </div>
+          </fieldset>
+
+          <fieldset class="field" x-show="modes().length > 1">
+            <legend x-text="t('ui.mode')"></legend>
+            <div class="segmented">
+              <template x-for="mode in modes()" :key="mode">
+                <label :class="{ active: form.mode === mode }">
+                  <input
+                    type="radio"
+                    name="mode"
+                    :value="mode"
+                    x-model="form.mode"
+                    @change="schedulePreflight()"
+                  />
+                  <span x-text="t('mode.' + mode)"></span>
+                </label>
+              </template>
+            </div>
+          </fieldset>
+
+          <div class="field">
+            <label for="prompt" x-text="t('ui.prompt')"></label>
+            <textarea
+              id="prompt"
+              rows="5"
+              x-model="form.prompt"
+              :placeholder="t('ui.prompt_placeholder')"
+              @input="schedulePreflight()"
+            ></textarea>
+          </div>
+
+          <div class="field">
+            <label for="size" x-text="t('ui.resolution')"></label>
+            <div class="row row-size">
+              <select id="size" @change="applySize($event.target.value)">
+                <template x-for="size in sizes()" :key="size.join('x')">
+                  <option
+                    :value="size.join('x')"
+                    :selected="form.width === size[0] && form.height === size[1]"
+                    x-text="size[0] + ' × ' + size[1]"
+                  ></option>
+                </template>
+                <option
+                  value="custom"
+                  :selected="!sizes().some((size) => size[0] === form.width && size[1] === form.height)"
+                  x-text="t('ui.custom')"
+                ></option>
+              </select>
+              <input
+                type="number"
+                min="16"
+                step="16"
+                x-model.number="form.width"
+                :aria-label="'width'"
+                @input="schedulePreflight()"
+              />
+              <span class="times" aria-hidden="true">×</span>
+              <input
+                type="number"
+                min="16"
+                step="16"
+                x-model.number="form.height"
+                :aria-label="'height'"
+                @input="schedulePreflight()"
+              />
+            </div>
+            <p class="hint" x-text="dimHint()"></p>
+          </div>
+
+          <div class="row">
+            <div class="field">
+              <label for="frames" x-text="t('ui.frames')"></label>
+              <input
+                id="frames"
+                type="number"
+                min="1"
+                x-model.number="form.frames"
+                @input="schedulePreflight()"
+              />
+            </div>
+            <div class="field">
+              <label for="steps" x-text="t('ui.steps')"></label>
+              <input
+                id="steps"
+                type="number"
+                min="1"
+                max="100"
+                x-model.number="form.steps"
+                @input="schedulePreflight()"
+              />
+            </div>
+            <div class="field">
+              <label for="seed" x-text="t('ui.seed')"></label>
+              <input
+                id="seed"
+                type="number"
+                min="0"
+                x-model.number="form.seed"
+                @input="schedulePreflight()"
+              />
+            </div>
+          </div>
+          <p class="hint" x-text="framesHint()"></p>
+
+          <details class="advanced" :open="form.mode === 'i2v'">
+            <summary x-text="t('ui.advanced')"></summary>
+
+            <div class="field" x-show="supportsNegative()">
+              <label for="negative" x-text="t('ui.negative_prompt')"></label>
+              <input
+                id="negative"
+                type="text"
+                x-model="form.negative_prompt"
+                :placeholder="t('ui.negative_placeholder')"
+                @input="schedulePreflight()"
+              />
+            </div>
+
+            <div class="field" x-show="form.mode === 'i2v'">
+              <label for="image" x-text="t('ui.first_frame')"></label>
+              <input
+                id="image"
+                type="text"
+                x-model="form.image"
+                :placeholder="t('ui.first_frame_placeholder')"
+                spellcheck="false"
+                @input="schedulePreflight()"
+              />
+              <p class="hint" x-text="t('ui.first_frame_hint')"></p>
+            </div>
+
+            <div class="field">
+              <label for="upscale" x-text="t('ui.upscale')"></label>
+              <select id="upscale" x-model.number="form.upscale" @change="schedulePreflight()">
+                <option :value="1" x-text="t('ui.upscale_none')"></option>
+                <option :value="2" x-text="t('ui.upscale_2x')"></option>
+              </select>
+            </div>
+          </details>
+
+          <div class="preflight" :data-state="preflightState()" aria-live="polite">
+            <span x-show="checking" x-text="t('ui.loading')"></span>
+            <span
+              x-show="!checking && !form.prompt.trim()"
+              x-text="t('ui.preflight_idle')"
+            ></span>
+            <span
+              x-show="!checking && form.prompt.trim() && issues.length === 0"
+              x-text="t('ui.preflight_ok')"
+            ></span>
+            <ul x-show="!checking && form.prompt.trim() && issues.length > 0">
+              <template x-for="issue in issues" :key="issue.code + issue.message">
+                <li :data-severity="issue.severity" x-text="issue.message"></li>
+              </template>
+            </ul>
+          </div>
+
+          <button class="primary" type="submit" :disabled="!canSubmit()">
+            <span x-show="!busy" x-text="t('ui.submit')"></span>
+            <span x-show="busy" x-text="t('ui.submitting')"></span>
+          </button>
+        </form>
+      </section>
+
+      <section class="panel jobs" aria-labelledby="jobs-title">
+        <div class="jobs-head">
+          <h2 id="jobs-title" x-text="t('ui.jobs')"></h2>
+          <button type="button" class="ghost" @click="refresh()" x-text="t('ui.refresh')"></button>
+        </div>
+
+        <p class="empty" x-show="jobs.length === 0" x-text="t('ui.no_jobs')"></p>
+
+        <template x-for="job in jobs" :key="job.id">
+          <article class="job" :data-status="job.status">
+            <div class="job-head">
+              <span class="pill" x-text="job.status_label"></span>
+              <span class="job-model" x-text="modelName(job.request.model)"></span>
+              <span class="job-spec" x-text="jobSpec(job)"></span>
+              <time x-text="fmtTime(job.created_at)"></time>
+            </div>
+
+            <p class="job-prompt" x-text="job.request.prompt"></p>
+
+            <div class="progress" x-show="!terminal(job)">
+              <div class="bar" :style="'width:' + pct(job) + '%'"></div>
+              <span class="stage" x-text="stageLabel(job)"></span>
+              <span class="pct" x-text="pct(job) + '%'"></span>
+            </div>
+
+            <p class="job-error" x-show="job.error_message" x-text="job.error_message"></p>
+
+            <div class="job-actions">
+              <button
+                type="button"
+                class="ghost"
+                x-show="job.status === 'queued' || job.status === 'running'"
+                @click="cancel(job)"
+                x-text="t('ui.cancel')"
+              ></button>
+              <button
+                type="button"
+                class="ghost"
+                x-show="terminal(job)"
+                @click="retry(job)"
+                x-text="t('ui.retry')"
+              ></button>
+              <button
+                type="button"
+                class="ghost"
+                @click="openDetail(job)"
+                x-text="t('ui.details')"
+              ></button>
+              <a
+                class="ghost"
+                x-show="firstAsset(job)"
+                :href="assetUrl(job)"
+                download
+                x-text="t('ui.download')"
+              ></a>
+              <button
+                type="button"
+                class="ghost"
+                @click="toggleLog(job)"
+                x-text="showLog[job.id] ? t('ui.hide_log') : t('ui.show_log')"
+              ></button>
+            </div>
+
+            <pre class="log" x-show="showLog[job.id]" x-text="logText[job.id] || t('ui.log_empty')"></pre>
+          </article>
+        </template>
+      </section>
+    </main>
+
+    <div class="modal" x-show="detailJob" x-cloak @keydown.escape.window="closeDetail()">
+      <div class="modal-backdrop" @click="closeDetail()"></div>
+      <div class="modal-card" role="dialog" aria-modal="true" :aria-label="t('ui.details')">
+        <header class="modal-head">
+          <h2 x-text="modelName(detailJob?.request?.model)"></h2>
+          <button type="button" class="ghost" @click="closeDetail()" x-text="t('ui.close')"></button>
+        </header>
+
+        <div class="modal-body" x-show="detailJob">
+          <p class="job-prompt" x-text="detailJob?.request?.prompt"></p>
+
+          <dl class="params">
+            <div><dt x-text="t('ui.status')"></dt><dd x-text="detailJob?.status_label"></dd></div>
+            <div><dt x-text="t('ui.mode')"></dt><dd x-text="t('mode.' + detailJob?.request?.mode)"></dd></div>
+            <div><dt x-text="t('ui.resolution')"></dt><dd x-text="detailJob ? detailJob.request.width + ' × ' + detailJob.request.height : ''"></dd></div>
+            <div><dt x-text="t('ui.frames')"></dt><dd x-text="detailJob?.request?.frames"></dd></div>
+            <div><dt x-text="t('ui.steps')"></dt><dd x-text="detailJob?.request?.steps"></dd></div>
+            <div><dt x-text="t('ui.seed')"></dt><dd x-text="detailJob?.request?.seed"></dd></div>
+            <div><dt x-text="t('ui.upscale')"></dt><dd x-text="(detailJob?.request?.upscale || 1) + 'x'"></dd></div>
+            <div><dt x-text="t('ui.created')"></dt><dd x-text="detailJob ? fmtTime(detailJob.created_at) : ''"></dd></div>
+          </dl>
+
+          <h3 x-text="t('ui.assets')"></h3>
+          <p class="empty" x-show="!detailJob?.assets?.length" x-text="t('ui.no_assets')"></p>
+          <template x-for="asset in detailJob?.assets || []" :key="asset.id">
+            <figure class="asset">
+              <video :src="'/api/v1/files/' + asset.id" controls preload="metadata"></video>
+              <figcaption>
+                <span x-text="asset.width + ' × ' + asset.height"></span>
+                <span x-text="asset.frames + ' f'"></span>
+                <span x-text="asset.duration_s.toFixed(2) + ' s'"></span>
+                <a :href="'/api/v1/files/' + asset.id" download x-text="t('ui.download')"></a>
+              </figcaption>
+            </figure>
+          </template>
+
+          <h3 x-text="t('ui.log')"></h3>
+          <pre class="log tall" x-text="detailJob ? (logText[detailJob.id] || t('ui.log_empty')) : ''"></pre>
+        </div>
+      </div>
+    </div>
+
+    <div class="toast" x-show="toast" x-transition role="status" aria-live="polite" x-text="toast"></div>
+  </body>
+</html>

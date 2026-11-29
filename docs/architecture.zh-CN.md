@@ -39,8 +39,13 @@ SiliconReel 是一个本地、单用户的服务：没有账号体系，不监�
 | `media.py` | `ffprobe` 封装，实数帧数 |
 | `postprocess.py` | Real-ESRGAN 4x + Lanczos 2x 流水线 |
 | `worker.py` | 串行执行、日志、取消、校验 |
-| `api.py` | REST 接口与按语言渲染的响应 |
+| `api.py` | REST 接口、按语言渲染的响应，并托管 UI |
+| `web/` | 无构建步骤的界面：HTML、CSS 与随包分发的 Alpine.js |
 | `__main__.py` | `serve`、`submit`、`drain`、`system` |
+
+UI 是 `web/` 下的静态文件，由 `api.py` 挂在 `/` 与 `/static`。它不承载业务
+规则：模型是否可用来自 `/api/v1/models`，校验来自 `/api/v1/preflight`，文案来自
+启动时拉取的 locale 目录。因此浏览器与 worker 不可能对"什么任务能跑"产生分歧。
 
 ## 数据模型
 

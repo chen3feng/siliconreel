@@ -10,6 +10,7 @@ SiliconReel 目前面向 Apple Silicon，但从一开始就按"加 Windows 时�
 | 层 | macOS（Apple Silicon） | Windows x64 | Linux |
 |---|---|---|---|
 | 队列、SQLite、API | 支持 | 支持（CI 覆盖） | 支持（CI 覆盖） |
+| Web 界面 | 支持 | 支持 | 支持 |
 | ffmpeg 校验与超分 | 支持 | 支持，回退 libx264 | 支持，回退 libx264 |
 | 阻止休眠 | `caffeinate` | `SetThreadExecutionState` | 空操作 |
 | H3 / LTX / Wan 适配器 | 支持 | **尚未支持** | 尚未支持 |
@@ -29,6 +30,8 @@ CI 在 `ubuntu-latest`、`macos-latest` 和 `windows-latest` 上跑测试，
 - **阻止休眠** —— `PowerKeeper` 在 macOS 上用 `caffeinate`，在 Windows 上
   用 `SetThreadExecutionState`。合盖仍会休眠，两个系统上都没有用户态办法绕过。
 - **编码** —— macOS 用 `h264_videotoolbox`，其他平台用 `libx264`。
+- **Web 界面** —— 静态文件加随包分发的 Alpine.js，无构建步骤；页面只通过 HTTP
+  通信，因此在每个系统上都一样。
 
 ## 为什么后端目前只支持 macOS
 

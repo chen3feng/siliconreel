@@ -41,8 +41,15 @@ nothing about vpipe.
 | `media.py` | `ffprobe` wrapper that counts real frames |
 | `postprocess.py` | Real-ESRGAN 4x + Lanczos 2x pipeline |
 | `worker.py` | Serial execution, logging, cancellation, verification |
-| `api.py` | REST endpoints, locale-aware payloads |
+| `api.py` | REST endpoints, locale-aware payloads, serves the UI |
+| `web/` | No-build UI: HTML, CSS and a vendored Alpine.js |
 | `__main__.py` | `serve`, `submit`, `drain`, `system` |
+
+The UI is static files under `web/`, served by `api.py` at `/` and `/static`.
+It holds no business rules: model availability comes from
+`/api/v1/models`, validation from `/api/v1/preflight`, and labels from the
+locale catalog fetched at startup. The browser and the worker therefore cannot
+disagree about what is runnable.
 
 ## Data model
 

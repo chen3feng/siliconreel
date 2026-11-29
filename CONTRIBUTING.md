@@ -51,6 +51,22 @@ English and Chinese catalogs and documents stay consistent.
 5. Add a test module that asserts the command line for every supported mode.
 6. Document any new environment variables in both configuration docs.
 
+## Web UI
+
+The UI lives in `src/siliconreel/web/` — `index.html`, `app.js`, `styles.css`
+and a vendored `vendor/alpine.min.js`. There is deliberately no build step, no
+package manager and no CDN, so the page works offline and ships in the wheel.
+
+- Run `siliconreel serve` and open <http://127.0.0.1:8765/>.
+- UI strings are the `ui.*` keys in both catalogs. `tests/test_web.py` fails
+  when the UI uses a key that is missing, or when a declared key is unused.
+- Keep the server authoritative: do not reimplement frame or resolution rules
+  in JavaScript. Call `/api/v1/preflight` and render its issues.
+- `app.js` must load before Alpine; the vendored build starts as soon as it
+  executes. `index.html` keeps that order.
+- When upgrading Alpine, replace the vendored file and name the version in the
+  commit message.
+
 ## Commit messages
 
 Use imperative, scoped subjects:

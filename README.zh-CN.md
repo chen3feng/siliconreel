@@ -10,7 +10,9 @@
 和 Wan 2.2 收进同一个队列、同一套 API 和同一个产物库，让你用同一句提示词
 横向对比，而不必在多个 shell 脚本之间来回切换。
 
-> **状态：** 后端、任务队列与 HTTP API 已实现并有测试覆盖；Web UI 是下一个里程碑。
+![SiliconReel Web 界面](docs/screenshot.png)
+
+> **状态：** 后端、任务队列、HTTP API 与 Web UI 均已实现并有测试覆盖。
 > 本仓库**不包含**模型权重。
 
 ## 为什么还要再包一层
@@ -66,7 +68,7 @@ export SILICONREEL_LTX_MODEL="$HOME/Models/ltx-2.5-mlx-q4"
 
 ```bash
 siliconreel system
-siliconreel serve            # http://127.0.0.1:8765/docs
+siliconreel serve            # 界面：http://127.0.0.1:8765/
 ```
 
 用命令行提交任务：
@@ -86,6 +88,20 @@ curl -s http://127.0.0.1:8765/api/v1/jobs \
 
 API 文档在 `/docs` 实时生成。每个响应同时给出机器可读的 message key 和按协商语言
 渲染好的 `message`（协商顺序：`?lang=`、`Accept-Language`、系统语言）。
+
+## Web 界面
+
+`siliconreel serve` 同时在 <http://127.0.0.1:8765/> 提供一个单页工作台。它就是
+HTML、CSS 加随包分发的 Alpine.js：没有构建步骤、没有 CDN、不访问网络，因此离线
+可用，从 wheel 安装也能直接打开。
+
+- 模型卡片显示实时可用性；缺少二进制或权重的后端会被禁用，并给出与预检一致的
+  原因。
+- 表单边输入边检查环境，有错误时禁止提交。帧数与分辨率的规则不在前端重写，
+  而是直接问服务端。
+- 任务每两秒刷新一次，显示进度、阶段、日志和内嵌视频预览；取消与重试都是一键。
+- 界面跟随系统语言，可在英文与简体中文之间切换，并记住选择。
+- 浅色与深色主题跟随系统，布局可自适应到手机宽度。
 
 ## 工作原理
 

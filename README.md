@@ -11,8 +11,10 @@ MiniMax-H3, LTX-2.5 and Wan 2.2 behind one queue, one API and one output
 library, so you can compare them on the same prompt without juggling shell
 scripts.
 
-> **Status:** the backend, job queue and HTTP API are implemented and tested.
-> The web UI is the next milestone. Model weights are **not** bundled.
+![The SiliconReel web UI](docs/screenshot.png)
+
+> **Status:** the backend, job queue, HTTP API and web UI are implemented and
+> tested. Model weights are **not** bundled.
 
 ## Why another wrapper
 
@@ -68,7 +70,7 @@ Check the machine, then start the server:
 
 ```bash
 siliconreel system
-siliconreel serve            # http://127.0.0.1:8765/docs
+siliconreel serve            # UI at http://127.0.0.1:8765/
 ```
 
 Queue a job from the CLI:
@@ -89,6 +91,24 @@ curl -s http://127.0.0.1:8765/api/v1/jobs \
 The API is documented live at `/docs`. Every response carries both machine
 message keys and a rendered `message` in the negotiated language (`?lang=`,
 `Accept-Language`, or the OS locale).
+
+## Web UI
+
+`siliconreel serve` also opens a single-page studio at
+<http://127.0.0.1:8765/>. It is plain HTML, CSS and a vendored Alpine.js: no
+build step, no CDN, no network access, so it works offline and from a wheel
+install.
+
+- Model cards show live availability; a backend whose binaries or weights are
+  missing is disabled with the same explanation preflight would give.
+- The form checks the environment as you type and blocks submission on errors.
+  The UI does not reimplement frame or resolution rules — it asks the server.
+- Jobs refresh every two seconds with progress, stage, log and an inline video
+  preview; cancel and retry are one click.
+- The interface follows the OS language, switches between English and
+  Simplified Chinese, and remembers the choice.
+- Light and dark themes follow the system setting, and the layout reflows down
+  to phone width.
 
 ## How it works
 

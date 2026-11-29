@@ -10,6 +10,7 @@ added without touching the queue, store, API or post-processing layers.
 | Layer | macOS (Apple Silicon) | Windows x64 | Linux |
 |---|---|---|---|
 | Queue, SQLite, API | Supported | Supported (CI-tested) | Supported (CI-tested) |
+| Web UI | Supported | Supported | Supported |
 | ffmpeg verification and upscaling | Supported | Supported, libx264 fallback | Supported, libx264 fallback |
 | Sleep prevention | `caffeinate` | `SetThreadExecutionState` | No-op |
 | H3 / LTX / Wan adapters | Supported | **Not yet** | Not yet |
@@ -31,6 +32,8 @@ build.
   `SetThreadExecutionState` on Windows. Closing a laptop lid still sleeps;
   no user-space process can override that on either OS.
 - **Encoding** — `h264_videotoolbox` on macOS, `libx264` elsewhere.
+- **Web UI** — static files plus a vendored Alpine.js, no build step; the page
+  only speaks HTTP, so it is the same on every OS.
 
 ## Why the backends are macOS-only
 
