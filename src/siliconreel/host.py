@@ -144,8 +144,10 @@ class PowerKeeper:
                 stderr=subprocess.DEVNULL,
             )
         elif platform is Platform.WINDOWS:
-            # ctypes.WinDLL only exists on Windows; this branch never runs elsewhere.
-            win_dll = ctypes.WinDLL  # type: ignore[attr-defined]
+            # ctypes.WinDLL only exists on Windows. getattr keeps mypy happy on
+            # every platform (a direct reference would be an unused ignore on
+            # Windows, where the symbol does exist).
+            win_dll = getattr(ctypes, "WinDLL")  # noqa: B009
             kernel32 = win_dll("kernel32", use_last_error=True)
             es_continuous = 0x80000000
             es_system_required = 0x00000001
