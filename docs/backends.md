@@ -23,17 +23,18 @@ length all move them. Treat them as orders of magnitude.
 | | MiniMax-H3 (Sulphur-3) | LTX-2.5 | Wan 2.2 TI2V-5B |
 |---|---|---|---|
 | Parameters / precision | 33B, W4A8 | 22B, distilled | 5B, Q8 |
-| SiliconReel default steps | 16 | 8 | 30 |
+| Steps in the UI presets | 16 | 8 | 30 |
 | 56 frames @ 832×480 | ~17 min | ~2 min | ~15 min |
 | Per-frame estimate (`est_sec_per_frame`) | 18.5 s | 2.2 s | 18.5 s |
 | Peak memory | ~49 GB | ~20 GB | ~20 GB |
 | Frame grid | 17n+5 | 8n+1 | 4n+1 |
 | Dimension alignment | 32 px | 64 px | 16 px |
 
-The step counts are the defaults each adapter ships with, not a controlled
-comparison. The per-frame estimates are what the UI and CLI use for ETAs, and
-they are deliberately conservative: for Wan the estimate sits above the
-observed wall clock, so an ETA does not promise more than the machine delivers.
+The step counts are the UI presets, not a controlled comparison; the CLI
+defaults to 16 steps for every backend. The per-frame estimates are what the
+UI and CLI use for ETAs, and they are deliberately conservative: for Wan the
+estimate sits above the observed wall clock, so an ETA does not promise more
+than the machine delivers.
 
 ## What each backend is for
 
