@@ -205,6 +205,12 @@ function reel() {
         } catch {
           /* not JSON — keep the status text */
         }
+        // FastAPI validation errors are a list of objects, not a sentence.
+        if (Array.isArray(detail)) {
+          detail = detail.map((item) => item.msg || JSON.stringify(item)).join("; ");
+        } else if (typeof detail !== "string") {
+          detail = JSON.stringify(detail);
+        }
         throw new Error(detail);
       }
       if (text) return response.text();
