@@ -31,10 +31,10 @@ length all move them. Treat them as orders of magnitude.
 | Dimension alignment | 32 px | 64 px | 16 px |
 
 The step counts are the UI presets, not a controlled comparison; the CLI
-defaults to 16 steps for every backend. The per-frame estimates are what the
-UI and CLI use for ETAs, and they are deliberately conservative: for Wan the
-estimate sits above the observed wall clock, so an ETA does not promise more
-than the machine delivers.
+defaults to 16 steps for every backend. The per-frame estimates are exposed by
+the API (`est_sec_per_frame`) for clients that want an ETA. They are
+conservative: for Wan the estimate sits above the observed wall clock, so an
+ETA does not promise more than the machine delivers.
 
 ## What each backend is for
 
