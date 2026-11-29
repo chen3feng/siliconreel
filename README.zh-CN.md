@@ -28,7 +28,8 @@
 
 SiliconReel 把每个后端隔离成独立适配器，因为 H3 峰值接近 49GB 而串行排队，
 并对每个产物用 `ffprobe` 实数帧数——曾经有一次磁盘写满，后端以退出码 0
-交出了一个被静默截断的片子。
+交出了一个被静默截断的片子。实测数据与各适配器固化的坑见
+[docs/backends.zh-CN.md](docs/backends.zh-CN.md)。
 
 ## 环境要求
 
@@ -123,6 +124,7 @@ CLI / HTTP ──► FastAPI ──► SQLite 队列 ──► 串行 worker ─
 
 | 文档 | 内容 |
 |---|---|
+| [docs/backends.zh-CN.md](docs/backends.zh-CN.md) | 实测耗时、各后端的坑、如何选型 |
 | [docs/architecture.zh-CN.md](docs/architecture.zh-CN.md) | 分层、数据模型、任务生命周期、失败处理 |
 | [docs/configuration.zh-CN.md](docs/configuration.zh-CN.md) | 所有环境变量与默认值 |
 | [docs/platforms.zh-CN.md](docs/platforms.zh-CN.md) | 当前 macOS、Windows 计划、哪些层可移植 |

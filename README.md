@@ -30,7 +30,9 @@ a per-shot decision rather than a per-project one:
 
 SiliconReel keeps each backend as an isolated adapter, serialises jobs because
 H3 peaks near 49 GB, and verifies every output by counting real frames — a full
-disk once produced a silently truncated clip with exit code 0.
+disk once produced a silently truncated clip with exit code 0. The measured
+figures and the quirks each adapter encodes are in
+[docs/backends.md](docs/backends.md).
 
 ## Requirements
 
@@ -131,6 +133,7 @@ Details: [docs/architecture.md](docs/architecture.md).
 
 | Document | Contents |
 |---|---|
+| [docs/backends.md](docs/backends.md) | Measured timings, per-backend quirks, choosing a backend |
 | [docs/architecture.md](docs/architecture.md) | Layers, data model, job lifecycle, failure handling |
 | [docs/configuration.md](docs/configuration.md) | Every environment variable and default |
 | [docs/platforms.md](docs/platforms.md) | macOS today, the Windows plan, what is portable |

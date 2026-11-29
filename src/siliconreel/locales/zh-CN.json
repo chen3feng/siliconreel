@@ -18,7 +18,7 @@
   "model.h3.name": "MiniMax-H3（Sulphur-3）",
   "model.h3.description": "33B 全量微调，W4A8。结构与提示词服从性最好；56 帧约需 17 分钟。",
   "model.ltx.name": "LTX-2.5",
-  "model.ltx.description": "22B 蒸馏模型。比 H3 快约 13 倍；人脸偏软，场景理解较弱。",
+  "model.ltx.description": "22B 蒸馏模型。比 H3 快约 8 倍；人脸偏软，场景理解较弱。",
   "model.wan.name": "Wan 2.2 TI2V-5B",
   "model.wan.description": "5B MLX 模型。部署快，但写实人物上不具备竞争力。",
 

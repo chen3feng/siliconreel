@@ -25,7 +25,8 @@ them, watch them, and never publish a truncated file.
 
 Each layer only imports downward. `models.py` and `i18n.py` are leaves that
 everyone may use. The adapters know nothing about the queue; the queue knows
-nothing about vpipe.
+nothing about vpipe. Backend measurements and the quirks each adapter encodes
+are in [backends.md](backends.md).
 
 ## Module map
 

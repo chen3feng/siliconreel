@@ -18,7 +18,7 @@
   "model.h3.name": "MiniMax-H3 (Sulphur-3)",
   "model.h3.description": "33B full fine-tune, W4A8. Best structure and prompt adherence; about 17 minutes for 56 frames.",
   "model.ltx.name": "LTX-2.5",
-  "model.ltx.description": "22B distilled. About 13x faster than H3; softer faces and weaker scene understanding.",
+  "model.ltx.description": "22B distilled. About 8x faster than H3; softer faces and weaker scene understanding.",
   "model.wan.name": "Wan 2.2 TI2V-5B",
   "model.wan.description": "5B MLX model. Fast to set up, not competitive for photoreal people.",
 

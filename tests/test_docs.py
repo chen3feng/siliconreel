@@ -20,7 +20,7 @@ DOCS = ROOT / "docs"
 PLACEHOLDER = re.compile(r"\{(\w+)\}")
 LITERAL_KEY = re.compile(r'"(?:app|status|mode|model|stage|issue|error|api|cli)\.[a-z0-9_.-]+"')
 
-DOC_PAIRS = ("architecture", "configuration", "platforms")
+DOC_PAIRS = ("backends", "architecture", "configuration", "platforms")
 
 
 def test_readme_is_the_english_entry_point() -> None:
