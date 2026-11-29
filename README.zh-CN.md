@@ -1,0 +1,129 @@
+# SiliconReel
+
+[English](README.md) | **简体中文**
+
+[![CI](https://github.com/chen3feng/siliconreel/actions/workflows/ci.yml/badge.svg)](https://github.com/chen3feng/siliconreel/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue.svg)](pyproject.toml)
+
+面向 Apple Silicon 的本地视频生成工作台。SiliconReel 把 MiniMax-H3、LTX-2.5
+和 Wan 2.2 收进同一个队列、同一套 API 和同一个产物库，让你用同一句提示词
+横向对比，而不必在多个 shell 脚本之间来回切换。
+
+> **状态：** 后端、任务队列与 HTTP API 已实现并有测试覆盖；Web UI 是下一个里程碑。
+> 本仓库**不包含**模型权重。
+
+## 为什么还要再包一层
+
+这三个后端的短板互补，选哪个是"按镜头决定"而不是"按项目决定"：
+
+| | MiniMax-H3（Sulphur-3） | LTX-2.5 | Wan 2.2 TI2V-5B |
+|---|---|---|---|
+| 规模 | 33B，W4A8 | 22B 蒸馏 | 5B |
+| 56 帧 @ 832×480 | 约 17 分钟 | 约 2 分钟 | 约 15 分钟 |
+| 长处 | 结构、提示词服从性、手部 | 速度、肤色自然 | 快速草稿 |
+| 短处 | 慢，480p 下皮肤偏蜡 | 人脸偏软、场景理解弱 | 写实人物不具备竞争力 |
+
+SiliconReel 把每个后端隔离成独立适配器，因为 H3 峰值接近 49GB 而串行排队，
+并对每个产物用 `ffprobe` 实数帧数——曾经有一次磁盘写满，后端以退出码 0
+交出了一个被静默截断的片子。
+
+## 环境要求
+
+- Apple Silicon（M 系列）上的 macOS。Windows 支持在规划中，见
+  [docs/platforms.zh-CN.md](docs/platforms.zh-CN.md)。
+- Python 3.11 或更新版本。
+- 你要用的后端：
+  - **H3** —— 已注册 Sulphur-3 权重的 vpipe。
+  - **LTX** —— `ltx-2-mlx` 命令行与 `ltx-2.5-mlx-q4` 权重。
+  - **Wan** —— 装有 `mlx_video` 的 Python 环境与转换后的权重。
+- `PATH` 中有 `ffmpeg` 与 `ffprobe`。只有 2× 超分才需要 Real-ESRGAN。
+
+## 安装
+
+```bash
+git clone https://github.com/chen3feng/siliconreel.git
+cd siliconreel
+uv venv
+uv pip install -e ".[dev]"
+```
+
+不用 `uv` 的话，`python -m venv .venv && pip install -e ".[dev]"` 同样可行。
+
+## 快速开始
+
+把权重路径指给 SiliconReel（默认值见
+[docs/configuration.zh-CN.md](docs/configuration.zh-CN.md)）：
+
+```bash
+export SILICONREEL_VPIPE="/Applications/Vpipe Manager.app/Contents/Helpers/vpipe"
+export SILICONREEL_H3_DIT="$HOME/Models/minimax-h3/s3_w4a8_fixed.safetensors"
+export SILICONREEL_H3_ENCODER="$HOME/Models/minimax-h3/qwen3vl_32b_minimax_h3_bf16.safetensors"
+export SILICONREEL_LTX_MODEL="$HOME/Models/ltx-2.5-mlx-q4"
+```
+
+先看机器状态，再启动服务：
+
+```bash
+siliconreel system
+siliconreel serve            # http://127.0.0.1:8765/docs
+```
+
+用命令行提交任务：
+
+```bash
+siliconreel submit --model h3 --prompt "a woman turns toward a candle-lit window" \
+  --frames 56 --steps 16 --upscale 2
+```
+
+或者走 HTTP：
+
+```bash
+curl -s http://127.0.0.1:8765/api/v1/jobs \
+  -H 'content-type: application/json' \
+  -d '{"model":"ltx","prompt":"a fox in fresh snow","width":832,"height":448,"frames":57,"steps":8}'
+```
+
+API 文档在 `/docs` 实时生成。每个响应同时给出机器可读的 message key 和按协商语言
+渲染好的 `message`（协商顺序：`?lang=`、`Accept-Language`、系统语言）。
+
+## 工作原理
+
+```text
+CLI / HTTP ──► FastAPI ──► SQLite 队列 ──► 串行 worker ──► adapter ──► 后端
+                    ▲                          │
+                    └──── 进度、产物 ◄─────────┴── ffprobe 校验 ──► Real-ESRGAN
+```
+
+- **适配器**声明帧数网格、宽高对齐、内存峰值与支持的平台，预检因此能在
+  消耗 GPU 时间之前拒掉不可能的任务。
+- **Worker** 一次只跑一个任务，实时落盘后端日志，阻止机器休眠；进程重启后
+  把仍处于运行中的任务标记为 `interrupted`。
+- **校验**用 `ffprobe` 实数帧；帧数不符即判定失败，而不是发布一个截断的片子。
+
+细节见 [docs/architecture.zh-CN.md](docs/architecture.zh-CN.md)。
+
+## 文档
+
+| 文档 | 内容 |
+|---|---|
+| [docs/architecture.zh-CN.md](docs/architecture.zh-CN.md) | 分层、数据模型、任务生命周期、失败处理 |
+| [docs/configuration.zh-CN.md](docs/configuration.zh-CN.md) | 所有环境变量与默认值 |
+| [docs/platforms.zh-CN.md](docs/platforms.zh-CN.md) | 当前 macOS、Windows 计划、哪些层可移植 |
+| [CONTRIBUTING.md](CONTRIBUTING.md) | 开发环境、检查项、提交规范 |
+
+## 开发
+
+```bash
+ruff check . && ruff format --check .
+mypy
+pytest --cov
+```
+
+CI 在 Linux 上跑同样的三条命令，这同时证明了编排层不依赖 macOS。后端适配器
+通过断言其生成的 argv 来测试，不会真的加载模型权重。
+
+## 许可
+
+MIT，见 [LICENSE](LICENSE)。模型权重与第三方二进制各自遵循其许可证；
+SiliconReel 不下载、也不再分发它们。
