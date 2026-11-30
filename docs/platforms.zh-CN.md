@@ -13,7 +13,7 @@ SiliconReel 目前面向 Apple Silicon，但从一开始就按"加 Windows 时�
 | Web 界面 | 支持 | 支持 | 支持 |
 | ffmpeg 校验与超分 | 支持 | 支持，回退 libx264 | 支持，回退 libx264 |
 | 阻止休眠 | `caffeinate` | `SetThreadExecutionState` | 空操作 |
-| H3 / LTX / Wan 适配器 | 支持 | **尚未支持** | 尚未支持 |
+| H3 / LTX / Wan 适配器 | 支持 | H3 经 ComfyUI（`h3-comfy`）；LTX 与 Wan 尚未支持 | 尚未支持 |
 | 默认数据目录 | `~/Library/Application Support` | `%LOCALAPPDATA%` | `$XDG_DATA_HOME` |
 
 CI 在 `ubuntu-latest`、`macos-latest` 和 `windows-latest` 上跑测试，
@@ -33,7 +33,7 @@ CI 在 `ubuntu-latest`、`macos-latest` 和 `windows-latest` 上跑测试，
 - **Web 界面** —— 静态文件加随包分发的 Alpine.js，无构建步骤；页面只通过 HTTP
   通信，因此在每个系统上都一样。
 
-## 为什么后端目前只支持 macOS
+## 为什么原生后端只支持 macOS
 
 - **H3** 通过 vpipe 运行，而 vpipe 是 Metal 专属运行时。
 - **LTX-2.5** 通过 MLX（Apple 的数组框架）运行。
@@ -47,9 +47,10 @@ CI 在 `ubuntu-latest`、`macos-latest` 和 `windows-latest` 上跑测试，
 `environment_issues`、`build_command`、`parse_progress` 与 `verify_output`，
 其上层与运行时无关。
 
-沿这条路做的第一次实验——在 8 GB NVIDIA 卡上通过 ComfyUI 跑
-MiniMax-H3——记录在 [h3-windows-comfy.zh-CN.md](h3-windows-comfy.zh-CN.md)。
-它确认了生成可行，也留下一个需要 vpipe 路径回答的画质问题。
+H3 现在就有这样一个适配器。`h3-comfy` 在装有 NVIDIA 显卡的 Windows 机器上
+运行社区 8 GB ComfyUI 图：适配器启动一个 runner，通过 HTTP 提交图、转发
+进度并下载成片，因此 worker 看到的仍然是一个写出 `--output` 的子进程。配置
+和一个仍未解决的画质问题见 [h3-windows-comfy.zh-CN.md](h3-windows-comfy.zh-CN.md)。
 
 ## 新增 Windows 后端
 
@@ -65,6 +66,10 @@ MiniMax-H3——记录在 [h3-windows-comfy.zh-CN.md](h3-windows-comfy.zh-CN.md)
 
 现有的 `h3.py`、`ltx.py`、`wan.py` 测试展示了预期形态：用指向临时路径的
 配置构造适配器，调用 `build_command`，断言 argv。
+
+`h3-comfy` 是"后端不是本地可执行文件"的范例：`build_command` 启动
+`siliconreel.comfy.runner`，由它通过 HTTP 与 WebSocket 和 ComfyUI 通信；
+worker 杀掉进程后，`cancel_hook` 负责把提示词从服务器队列里删掉。
 
 ## 已知的可移植性缺口
 

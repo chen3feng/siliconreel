@@ -52,6 +52,29 @@ On Linux the data directory is `$XDG_DATA_HOME/siliconreel`, falling back to
 
 LTX two-stage snaps dimensions to multiples of 64. Request 832×448, not 832×480.
 
+## MiniMax-H3 via ComfyUI (Windows)
+
+The `h3-comfy` backend submits the 8 GB ComfyUI graph to a running server; it
+does not load the weights itself. Model names are matched against what the
+server reports, so the server may live on another machine.
+
+| Variable | Default | Notes |
+|---|---|---|
+| `SILICONREEL_COMFYUI_URL` | `http://127.0.0.1:8188` | ComfyUI's HTTP API |
+| `SILICONREEL_COMFYUI_UNET` | `minimax_h3_fl2va_pruned_w4a8_mixed.safetensors` | Diffusion model |
+| `SILICONREEL_COMFYUI_CLIP` | `qwen3vl_4b_int8_convrot.safetensors` | Text encoder |
+| `SILICONREEL_COMFYUI_PROJECTION` | `mmh3-4b-ClipProj-v3-mlp.safetensors` | ClipProj projection |
+| `SILICONREEL_COMFYUI_VAE` | `minimax_h3_video_vae_int8_convrot.safetensors` | Video VAE |
+| `SILICONREEL_COMFYUI_LORA` | `MiniMax-H3-FL2VA-Acc-8Step_pruned_comfy.safetensors` | Set to an empty string to disable |
+| `SILICONREEL_COMFYUI_LORA_STRENGTH` | `1.0` | |
+| `SILICONREEL_COMFYUI_ATTENTION` | `comfy kitchen attention` | INT8 attention backend |
+| `SILICONREEL_COMFYUI_SHIFT_VIDEO` | `12.0` | Sigma shift |
+| `SILICONREEL_COMFYUI_SHIFT_AUDIO` | `3.0` | |
+
+The LoRA is trained for 8 steps; pair it with `--steps 8` (the web UI presets
+it). Preflight asks `/object_info` for each file and blocks the job when the
+server is down or a weight is not installed.
+
 ## Wan 2.2
 
 | Variable | Default | Notes |

@@ -21,6 +21,8 @@
   "model.ltx.description": "22B 蒸馏模型。比 H3 快约 8 倍；人脸偏软，场景理解较弱。",
   "model.wan.name": "Wan 2.2 TI2V-5B",
   "model.wan.description": "5B MLX 模型。部署快，但写实人物上不具备竞争力。",
+  "model.h3-comfy.name": "MiniMax-H3（ComfyUI）",
+  "model.h3-comfy.description": "同一个 33B 模型，通过 ComfyUI 跑在 8 GB NVIDIA 显卡上。加速 LoRA 下 8 步，每帧约 2.5 秒。",
 
   "stage.preflight": "检查环境",
   "stage.loading": "加载模型",
@@ -50,6 +52,9 @@
   "issue.missing_binary": "找不到 {binary}。请安装，或用环境变量 {env} 指定路径。",
   "issue.missing_model": "模型文件缺失：{path}。",
   "issue.missing_pipeline": "找不到 vpipe 管线：{path}。请用环境变量 {env} 指向它所在的目录。",
+  "issue.comfyui_unreachable": "无法连接 ComfyUI：{url}。请先启动它，或用 SILICONREEL_COMFYUI_URL 指向服务器。",
+  "issue.comfyui_missing_node": "ComfyUI 没有 {node} 节点。请安装提供它的自定义节点包并重启 ComfyUI。",
+  "issue.missing_comfy_model": "ComfyUI 没有提供 {file}。请在 ComfyUI 机器上把文件放进对应的 models 目录。",
   "issue.missing_image": "首帧图片不存在：{path}。",
   "issue.image_required": "图生视频需要提供首帧图片。",
   "issue.image_unreadable": "首帧图片无法读取：{path}。",

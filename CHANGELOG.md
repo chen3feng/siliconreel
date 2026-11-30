@@ -21,8 +21,19 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   multiples of 32 before submitting, and reports ComfyUI HTTP and connection
   errors as one line instead of a traceback. `tests/test_h3_comfy.py` covers
   the graph and the validation.
+- `h3-comfy`: MiniMax-H3 on Windows through ComfyUI. The adapter spawns
+  `siliconreel.comfy.runner`, which submits the 8 GB graph over ComfyUI's HTTP
+  API, relays WebSocket progress in the same stage vocabulary as vpipe,
+  downloads the clip, and removes an abandoned prompt from the server's queue
+  on cancel. Preflight probes `/object_info` for the server and every model
+  file; `SILICONREEL_COMFYUI_*` configures names and graph values.
 
 ### Fixed
+
+- Progress carried over between jobs. Adapters are long-lived and the parser
+  never lets the bar move backwards, so every job after the first started at
+  the previous job's final fraction. The worker now resets the parser when it
+  claims a job.
 
 - H3 jobs failed immediately with `vpipe: cannot read file`, then with a
   tokenizer lookup under the registry key. vpipe resolves both the pipeline

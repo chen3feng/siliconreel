@@ -130,6 +130,7 @@ class Worker:
         if process is not None:
             self._cancelled.add(job_id)
             process.terminate()
+            await self._cancel_hook(job_id)
             return True
         job = self._store.get_job(job_id)
         if job is not None and job.status is JobStatus.QUEUED:
@@ -141,6 +142,27 @@ class Worker:
             )
             return True
         return False
+
+    async def _cancel_hook(self, job_id: str) -> None:
+        """Let a backend undo work its killed process left behind.
+
+        ``TerminateProcess`` on Windows runs no code in the child, so a backend
+        that delegates the real render to a server (ComfyUI) cannot clean up
+        from inside its runner. The adapter gets the chance here instead.
+        """
+        job = self._store.get_job(job_id)
+        if job is None:
+            return
+        adapter = self._adapters.get(job.request.model)
+        hook = getattr(adapter, "cancel_hook", None)
+        if hook is None:
+            return
+        context = RunContext(
+            output_path=self._output_dir / f"{job_id}.mp4",
+            work_dir=self._work_dir,
+        )
+        with suppress(Exception):
+            await asyncio.to_thread(hook, context)
 
     def log_path(self, job_id: str) -> Path:
         """Where the backend's stdout/stderr for ``job_id`` is written."""
@@ -158,6 +180,12 @@ class Worker:
                 error_detail=f"no adapter for model {job.request.model!r}",
             )
             return
+
+        # The parser refuses to move backwards, so a shared adapter would
+        # otherwise start every job after the first at the previous fraction.
+        reset = getattr(adapter, "reset_progress", None)
+        if reset is not None:
+            reset()
 
         issues = self._preflight.check(job.request)
         blocking = [item for item in issues if item.blocking]

@@ -2,15 +2,16 @@
 
 **English** | [简体中文](h3-windows-comfy.zh-CN.md)
 
-This is an experiment, not a supported backend. SiliconReel's three adapters
-are macOS-only because vpipe, MLX and `mlx_video` have no Windows build. To see
-whether H3 can generate at all on a Windows machine with a small NVIDIA GPU, we
-ran the community 8 GB ComfyUI workflow headless and compared the frames with
-the vpipe path at a similar size.
+This page records the experiment behind the `h3-comfy` adapter. SiliconReel's
+native H3 adapter needs vpipe, which has no Windows build, so H3 on Windows
+runs the community 8 GB ComfyUI graph instead: the adapter submits it over HTTP
+to a ComfyUI server and downloads the result.
 
-It works, and the frames looked better than what the macOS path produced for
-the same prompt. This page records the exact setup, the measurements, and the
-candidate explanations so the macOS side can check them.
+To see whether H3 could generate at all on a small NVIDIA GPU, we ran that
+workflow headless and compared the frames with the vpipe path at a similar
+size. It works, and the frames looked better than what the macOS path produced
+for the same prompt. This page keeps the exact setup, the measurements, and the
+candidate explanations — the quality difference itself is still unexplained.
 
 ## Reference machine
 
@@ -123,8 +124,26 @@ Extract stills with ffmpeg and compare frames rather than playback. Record the
 hash of every weight file on both sides — a different revision of any one of
 them invalidates the comparison.
 
-## Reproducing on Windows
+## Running it from SiliconReel
+
+Start ComfyUI with the flags above, then point SiliconReel at it and submit an
+`h3-comfy` job:
+
+```bash
+export SILICONREEL_COMFYUI_URL=http://127.0.0.1:8188
+siliconreel serve
+siliconreel submit --model h3-comfy --mode t2v --width 480 --height 864 \
+  --frames 158 --steps 8 --seed 42 --prompt "..."
+```
+
+Preflight asks the server which model files it offers and blocks the job when
+the server is down or a weight is missing. Progress comes from ComfyUI's
+WebSocket and is relayed in the same stage vocabulary as vpipe. Cancelling the
+job removes the prompt from ComfyUI's queue. Every name is configurable; see
+[configuration.md](configuration.md).
+
+## Reproducing the raw graph
 
 [tools/h3-comfy/README.md](../tools/h3-comfy/README.md) has the model layout,
-the ComfyUI flags and the exact command. `tools/h3-comfy/run_h3.py` submits the
-graph above in ComfyUI's API format.
+the ComfyUI flags and the exact command for driving the same graph without
+SiliconReel. `tools/h3-comfy/run_h3.py` submits it in ComfyUI's API format.

@@ -44,7 +44,7 @@ class JobCreate(BaseModel):
 
     model_config = ConfigDict(extra="forbid")
 
-    model: str = Field(description="Backend key: h3, ltx or wan.")
+    model: str = Field(description="Backend key: h3, ltx, wan or h3-comfy.")
     mode: Mode = Mode.T2V
     prompt: str = ""
     width: int = 832

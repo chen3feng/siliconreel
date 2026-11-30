@@ -177,6 +177,15 @@ class BaseAdapter:
     def parse_progress(self, line: str) -> Progress | None:
         return self._progress.advance(line)
 
+    def reset_progress(self) -> None:
+        """Forget the previous job's fraction.
+
+        Adapters are long-lived and the parser never lets the bar move
+        backwards, so without this the second job would start at whatever the
+        first one finished at.
+        """
+        self._progress = ProgressState()
+
     def working_directory(self) -> Path | None:
         """Most backends are happy in the job's scratch directory."""
         return None
@@ -278,3 +287,11 @@ def env_bool(name: str, default: bool) -> bool:
     if raw is None:
         return default
     return raw.strip().lower() in {"1", "true", "yes", "on"}
+
+
+def env_float(name: str, default: float) -> float:
+    raw = os.environ.get(name)
+    try:
+        return float(raw) if raw else default
+    except ValueError:
+        return default

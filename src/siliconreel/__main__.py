@@ -48,7 +48,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     submit = subparsers.add_parser("submit", help="Queue one job.")
     _add_common(submit)
-    submit.add_argument("--model", default="h3", choices=["h3", "ltx", "wan"])
+    submit.add_argument("--model", default="h3", choices=sorted(build_adapters()))
     submit.add_argument("--mode", default="t2v", choices=[mode.value for mode in Mode])
     submit.add_argument("--prompt", required=True)
     submit.add_argument("--width", type=int, default=832)

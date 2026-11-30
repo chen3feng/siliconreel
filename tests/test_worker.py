@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import sys
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
@@ -43,6 +44,35 @@ def _request(**overrides: Any) -> GenerationRequest:
     values: dict[str, Any] = {"model": "fake", "mode": Mode.T2V, "prompt": "a fox"}
     values.update(overrides)
     return GenerationRequest(**values)
+
+
+@dataclass
+class _ResettingAdapter(FakeAdapter):
+    """Records the per-job progress reset the worker is expected to trigger."""
+
+    reset_calls: int = 0
+
+    def reset_progress(self) -> None:
+        self.reset_calls += 1
+
+
+async def test_worker_resets_progress_before_each_job(
+    store: Store,
+    tmp_path: Path,
+    healthy_env: Environment,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    adapter = _ResettingAdapter()
+    monkeypatch.setattr(
+        "siliconreel.worker.probe_video",
+        lambda _path: MediaInfo(832, 480, 56, 2.33, 4096, 24.0),
+    )
+    store.create_job(_request())
+
+    result = await _worker(store, adapter, tmp_path, healthy_env).process_next()
+
+    assert result is not None and result.status is JobStatus.DONE
+    assert adapter.reset_calls == 1
 
 
 async def test_success_indexes_an_asset(

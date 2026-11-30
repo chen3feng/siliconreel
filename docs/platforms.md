@@ -13,7 +13,7 @@ added without touching the queue, store, API or post-processing layers.
 | Web UI | Supported | Supported | Supported |
 | ffmpeg verification and upscaling | Supported | Supported, libx264 fallback | Supported, libx264 fallback |
 | Sleep prevention | `caffeinate` | `SetThreadExecutionState` | No-op |
-| H3 / LTX / Wan adapters | Supported | **Not yet** | Not yet |
+| H3 / LTX / Wan adapters | Supported | H3 via ComfyUI (`h3-comfy`); LTX and Wan not yet | Not yet |
 | Default data directory | `~/Library/Application Support` | `%LOCALAPPDATA%` | `$XDG_DATA_HOME` |
 
 CI runs the test suite on `ubuntu-latest`, `macos-latest` and `windows-latest`,
@@ -35,7 +35,7 @@ build.
 - **Web UI** — static files plus a vendored Alpine.js, no build step; the page
   only speaks HTTP, so it is the same on every OS.
 
-## Why the backends are macOS-only
+## Why the native backends are macOS-only
 
 - **H3** runs through vpipe, a Metal-only runtime.
 - **LTX-2.5** runs through MLX, Apple's array framework.
@@ -49,10 +49,11 @@ That is exactly what the adapter boundary is for: `ModelAdapter` exposes
 `spec`, `environment_issues`, `build_command`, `parse_progress` and
 `verify_output`. Everything above it is runtime-agnostic.
 
-A first experiment along those lines — MiniMax-H3 on an 8 GB NVIDIA card
-through ComfyUI — is recorded in
-[h3-windows-comfy.md](h3-windows-comfy.md). It confirms generation works and
-raises a quality question the vpipe path should answer.
+H3 now has such an adapter. `h3-comfy` runs the community 8 GB ComfyUI graph on
+a Windows machine with an NVIDIA GPU: the adapter spawns a runner that submits
+the graph over HTTP, relays progress, and downloads the clip, so the worker
+still sees a subprocess that writes `--output`. The setup and a still-open
+quality question are in [h3-windows-comfy.md](h3-windows-comfy.md).
 
 ## Adding a Windows backend
 
@@ -70,6 +71,11 @@ raises a quality question the vpipe path should answer.
 The existing tests for `h3.py`, `ltx.py` and `wan.py` show the expected shape:
 construct the adapter with a config pointing at temporary paths, call
 `build_command`, and assert the argv.
+
+`h3-comfy` is a worked example for a backend that is not a local executable:
+its `build_command` starts `siliconreel.comfy.runner`, which talks to ComfyUI
+over HTTP and WebSocket, and its `cancel_hook` removes the prompt from the
+server's queue after the worker kills the process.
 
 ## Known portability gaps
 

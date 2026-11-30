@@ -51,6 +51,28 @@ Linux 上的数据目录是 `$XDG_DATA_HOME/siliconreel`，未设置时回退到
 
 LTX 两阶段会把宽高吸附到 64 的倍数。请请求 832×448，而不是 832×480。
 
+## 通过 ComfyUI 跑 MiniMax-H3（Windows）
+
+`h3-comfy` 后端把 8 GB 的 ComfyUI 图提交给一个已经在运行的服务器，自己
+不加载权重。模型名是跟服务器上报的列表比对的，所以服务器可以装在另一台
+机器上。
+
+| 变量 | 默认值 | 说明 |
+|---|---|---|
+| `SILICONREEL_COMFYUI_URL` | `http://127.0.0.1:8188` | ComfyUI 的 HTTP API |
+| `SILICONREEL_COMFYUI_UNET` | `minimax_h3_fl2va_pruned_w4a8_mixed.safetensors` | 扩散模型 |
+| `SILICONREEL_COMFYUI_CLIP` | `qwen3vl_4b_int8_convrot.safetensors` | 文本编码器 |
+| `SILICONREEL_COMFYUI_PROJECTION` | `mmh3-4b-ClipProj-v3-mlp.safetensors` | ClipProj 投影 |
+| `SILICONREEL_COMFYUI_VAE` | `minimax_h3_video_vae_int8_convrot.safetensors` | 视频 VAE |
+| `SILICONREEL_COMFYUI_LORA` | `MiniMax-H3-FL2VA-Acc-8Step_pruned_comfy.safetensors` | 设为空字符串即关闭 |
+| `SILICONREEL_COMFYUI_LORA_STRENGTH` | `1.0` | |
+| `SILICONREEL_COMFYUI_ATTENTION` | `comfy kitchen attention` | INT8 注意力后端 |
+| `SILICONREEL_COMFYUI_SHIFT_VIDEO` | `12.0` | Sigma shift |
+| `SILICONREEL_COMFYUI_SHIFT_AUDIO` | `3.0` | |
+
+LoRA 是为 8 步训练的，请配 `--steps 8`（Web 界面预设就是这个值）。预检会
+向 `/object_info` 查询每个文件，服务器没启动或缺权重时直接拦下任务。
+
 ## Wan 2.2
 
 | 变量 | 默认值 | 说明 |

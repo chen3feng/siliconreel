@@ -21,6 +21,8 @@
   "model.ltx.description": "22B distilled. About 8x faster than H3; softer faces and weaker scene understanding.",
   "model.wan.name": "Wan 2.2 TI2V-5B",
   "model.wan.description": "5B MLX model. Fast to set up, not competitive for photoreal people.",
+  "model.h3-comfy.name": "MiniMax-H3 (ComfyUI)",
+  "model.h3-comfy.description": "The same 33B model through ComfyUI on an 8 GB NVIDIA card. 8 steps with the acceleration LoRA; about 2.5 s per frame.",
 
   "stage.preflight": "Checking environment",
   "stage.loading": "Loading model",
@@ -50,6 +52,9 @@
   "issue.missing_binary": "Cannot find {binary}. Install it or point {env} at it.",
   "issue.missing_model": "Model files are missing at {path}.",
   "issue.missing_pipeline": "The vpipe pipeline is missing at {path}. Point {env} at the directory that contains it.",
+  "issue.comfyui_unreachable": "Cannot reach ComfyUI at {url}. Start it, or point SILICONREEL_COMFYUI_URL at the server.",
+  "issue.comfyui_missing_node": "ComfyUI has no {node} node. Install the custom node pack that provides it and restart ComfyUI.",
+  "issue.missing_comfy_model": "ComfyUI does not offer {file}. Install it in the matching models folder on the ComfyUI machine.",
   "issue.missing_image": "The first-frame image does not exist: {path}.",
   "issue.image_required": "Image-to-video needs a first-frame image.",
   "issue.image_unreadable": "The first-frame image cannot be read: {path}.",
