@@ -87,6 +87,8 @@ ignore = ["S101"]
 "src/siliconreel/media.py" = ["S603", "S607"]
 "src/siliconreel/postprocess.py" = ["S603", "S607"]
 "src/siliconreel/worker.py" = ["S603", "S607"]
+"src/siliconreel/adapters/comfyui.py" = ["S310"]  # server URL is user configuration
+"src/siliconreel/comfy/runner.py" = ["S310"]  # server URL is user configuration
 
 [tool.ruff.lint.isort]
 known-first-party = ["siliconreel"]

@@ -34,13 +34,18 @@ disk once produced a silently truncated clip with exit code 0. The measured
 figures and the quirks each adapter encodes are in
 [docs/backends.md](docs/backends.md).
 
+On Windows, H3 runs through ComfyUI as the `h3-comfy` backend instead of vpipe;
+LTX and Wan stay macOS-only. See
+[docs/h3-windows-comfy.md](docs/h3-windows-comfy.md).
+
 ## Requirements
 
-- macOS on Apple Silicon (M-series). Windows support is planned; see
-  [docs/platforms.md](docs/platforms.md).
+- macOS on Apple Silicon (M-series), or Windows x64 for the H3 ComfyUI
+  backend; see [docs/platforms.md](docs/platforms.md).
 - Python 3.11 or newer.
 - The backend you want to use:
   - **H3** — vpipe with the Sulphur-3 weights registered.
+  - **H3 on Windows** — a running ComfyUI with the 8 GB H3 graph.
   - **LTX** — the `ltx-2-mlx` CLI and the `ltx-2.5-mlx-q4` weights.
   - **Wan** — a Python environment with `mlx_video` and the converted weights.
 - `ffmpeg` and `ffprobe` on `PATH`. Real-ESRGAN is only needed for 2× upscaling.

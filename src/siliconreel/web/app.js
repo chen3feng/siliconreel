@@ -51,6 +51,18 @@ const PRESETS = {
       [1280, 720],
     ],
   },
+  "h3-comfy": {
+    modes: ["t2v", "i2v"],
+    width: 480,
+    height: 864,
+    frames: 158,
+    steps: 8,
+    sizes: [
+      [480, 864],
+      [608, 352],
+      [864, 480],
+    ],
+  },
 };
 
 /* The only backend whose CLI takes a negative prompt today. */

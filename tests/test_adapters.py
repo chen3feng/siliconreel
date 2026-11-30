@@ -161,6 +161,16 @@ def test_progress_ignores_unrelated_lines(tmp_path: Path) -> None:
     assert adapter.parse_progress("random noise") is None
 
 
+def test_progress_resets_between_jobs(tmp_path: Path) -> None:
+    adapter = LTXAdapter(LTXConfig(executable="x", model=tmp_path))
+    high = adapter.parse_progress("Denoising: 90%|####| 9/10")
+    assert high is not None and high.fraction > 0.8
+
+    adapter.reset_progress()
+    low = adapter.parse_progress("[PROGRESS] 0% of 'loading'")
+    assert low is not None and low.fraction < 0.05
+
+
 def test_vpipe_progress_ignores_setup_lines(tmp_path: Path) -> None:
     adapter = _h3(tmp_path)
 

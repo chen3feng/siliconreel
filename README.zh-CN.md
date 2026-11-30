@@ -31,13 +31,18 @@ SiliconReel 把每个后端隔离成独立适配器，因为 H3 峰值接近 49G
 交出了一个被静默截断的片子。实测数据与各适配器固化的坑见
 [docs/backends.zh-CN.md](docs/backends.zh-CN.md)。
 
+在 Windows 上，H3 通过 ComfyUI 以 `h3-comfy` 后端运行，不再依赖 vpipe；
+LTX 与 Wan 仍然只支持 macOS。见
+[docs/h3-windows-comfy.zh-CN.md](docs/h3-windows-comfy.zh-CN.md)。
+
 ## 环境要求
 
-- Apple Silicon（M 系列）上的 macOS。Windows 支持在规划中，见
-  [docs/platforms.zh-CN.md](docs/platforms.zh-CN.md)。
+- Apple Silicon（M 系列）上的 macOS；H3 的 ComfyUI 后端也支持 Windows x64。
+  见 [docs/platforms.zh-CN.md](docs/platforms.zh-CN.md)。
 - Python 3.11 或更新版本。
 - 你要用的后端：
   - **H3** —— 已注册 Sulphur-3 权重的 vpipe。
+  - **Windows 上的 H3** —— 一个跑着 8 GB H3 图的 ComfyUI。
   - **LTX** —— `ltx-2-mlx` 命令行与 `ltx-2.5-mlx-q4` 权重。
   - **Wan** —— 装有 `mlx_video` 的 Python 环境与转换后的权重。
 - `PATH` 中有 `ffmpeg` 与 `ffprobe`。只有 2× 超分才需要 Real-ESRGAN。

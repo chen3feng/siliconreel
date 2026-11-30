@@ -2,13 +2,14 @@
 
 [English](h3-windows-comfy.md) | **简体中文**
 
-这是一次实验，不是受支持的后端。SiliconReel 的三个适配器只支持 macOS，因为
-vpipe、MLX 和 `mlx_video` 都没有 Windows 构建。为了确认 H3 能否在一块小显存
-NVIDIA 卡上生成视频，我们用无头方式跑了社区的 8 GB ComfyUI 工作流，并把抽帧
-和 vpipe 路径同尺寸的结果做了对比。
+本页记录 `h3-comfy` 适配器背后的实验。SiliconReel 原生的 H3 适配器依赖
+vpipe，而 vpipe 没有 Windows 构建，所以 Windows 上的 H3 改跑社区的 8 GB
+ComfyUI 图：适配器通过 HTTP 把它提交给 ComfyUI 服务器，再下载成片。
 
-结论是能跑，而且同一提示词下画面比 macOS 路径看起来更好。本页记录完整配置、
-实测数据和可能的原因，供 macOS 侧核对。
+为了确认 H3 能否在一块小显存 NVIDIA 卡上生成视频，我们用无头方式跑了那张
+图，并把抽帧和 vpipe 路径同尺寸的结果做了对比。结论是能跑，而且同一提示词
+下画面比 macOS 路径看起来更好。本页保留完整配置、实测数据和可能的原因——
+画质差异本身仍未解释清楚。
 
 ## 参考机器
 
@@ -109,8 +110,25 @@ Spectrum 跳过了约 45% 的 transformer 评估，画面依然锐利，所以�
 比静帧，而不是比播放。两侧都记录每个权重文件的哈希——任何一项版本不同，对
 比都不成立。
 
-## 在 Windows 上复现
+## 从 SiliconReel 运行
+
+按上面的参数启动 ComfyUI，然后让 SiliconReel 指向它并提交 `h3-comfy` 任务：
+
+```bash
+export SILICONREEL_COMFYUI_URL=http://127.0.0.1:8188
+siliconreel serve
+siliconreel submit --model h3-comfy --mode t2v --width 480 --height 864 \
+  --frames 158 --steps 8 --seed 42 --prompt "..."
+```
+
+预检会向服务器查询它提供了哪些模型文件，服务器没启动或缺权重时直接拦下
+任务。进度来自 ComfyUI 的 WebSocket，并用和 vpipe 相同的阶段词汇转发。取消
+任务会把提示词从 ComfyUI 队列里删掉。所有名称都可配置，见
+[configuration.zh-CN.md](configuration.zh-CN.md)。
+
+## 复现原始计算图
 
 模型布局、ComfyUI 启动参数和完整命令见
-[tools/h3-comfy/README.md](../tools/h3-comfy/README.md)。`tools/h3-comfy/run_h3.py`
-以 ComfyUI 的 API 格式提交上面这张图。
+[tools/h3-comfy/README.md](../tools/h3-comfy/README.md)，那里也有不经
+SiliconReel、直接驱动同一张图的脚本。`tools/h3-comfy/run_h3.py` 以 ComfyUI
+的 API 格式提交它。
