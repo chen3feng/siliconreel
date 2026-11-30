@@ -49,6 +49,11 @@ That is exactly what the adapter boundary is for: `ModelAdapter` exposes
 `spec`, `environment_issues`, `build_command`, `parse_progress` and
 `verify_output`. Everything above it is runtime-agnostic.
 
+A first experiment along those lines — MiniMax-H3 on an 8 GB NVIDIA card
+through ComfyUI — is recorded in
+[h3-windows-comfy.md](h3-windows-comfy.md). It confirms generation works and
+raises a quality question the vpipe path should answer.
+
 ## Adding a Windows backend
 
 1. Implement `ModelAdapter` in `src/siliconreel/adapters/<name>.py` with

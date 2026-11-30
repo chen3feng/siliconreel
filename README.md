@@ -138,6 +138,7 @@ Details: [docs/architecture.md](docs/architecture.md).
 | [docs/architecture.md](docs/architecture.md) | Layers, data model, job lifecycle, failure handling |
 | [docs/configuration.md](docs/configuration.md) | Every environment variable and default |
 | [docs/platforms.md](docs/platforms.md) | macOS today, the Windows plan, what is portable |
+| [docs/h3-windows-comfy.md](docs/h3-windows-comfy.md) | H3 on Windows through ComfyUI: setup, timings, open quality question |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | Development setup, checks, commit style |
 
 ## Development

@@ -11,6 +11,10 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - `SILICONREEL_H3_PIPELINES` points at the directory holding the `.vpipeline`
   files and the vpipe model registry (`data.mdb`). Preflight reports a missing
   pipeline as a blocking issue instead of letting vpipe fail mid-job.
+- `tools/h3-comfy/` drives the community MiniMax-H3 ComfyUI graph headlessly,
+  and `docs/h3-windows-comfy.md` (with a Chinese mirror) records the Windows
+  8 GB experiment: model set, timings, and the candidate reasons its frames
+  looked better than the vpipe path for the same prompt.
 
 ### Fixed
 
