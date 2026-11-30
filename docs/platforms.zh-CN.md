@@ -47,6 +47,10 @@ CI 在 `ubuntu-latest`、`macos-latest` 和 `windows-latest` 上跑测试，
 `environment_issues`、`build_command`、`parse_progress` 与 `verify_output`，
 其上层与运行时无关。
 
+沿这条路做的第一次实验——在 8 GB NVIDIA 卡上通过 ComfyUI 跑
+MiniMax-H3——记录在 [h3-windows-comfy.zh-CN.md](h3-windows-comfy.zh-CN.md)。
+它确认了生成可行，也留下一个需要 vpipe 路径回答的画质问题。
+
 ## 新增 Windows 后端
 
 1. 在 `src/siliconreel/adapters/<name>.py` 实现 `ModelAdapter`，

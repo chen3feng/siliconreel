@@ -48,6 +48,14 @@ H3 is roughly eight times slower than LTX for the same shot. The queue is
 serial because two H3 jobs would not fit in memory at once, not because of the
 speed difference.
 
+## Windows experiment
+
+A MiniMax-H3 run on Windows through ComfyUI — W4A8 DiT, Qwen3-VL-4B plus a
+ClipProj projection, Spectrum forecasting, 8-step acceleration LoRA — produced
+frames that looked better than the vpipe path for the same prompt. It is not a
+supported backend. The setup, timings and the candidate causes are in
+[h3-windows-comfy.md](h3-windows-comfy.md).
+
 ## Quirks the adapters encode
 
 ### Frame grids

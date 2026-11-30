@@ -43,6 +43,13 @@ API（`est_sec_per_frame`）暴露，供需要 ETA 的客户端使用。它偏�
 H3 同镜头比 LTX 慢约 8 倍。队列串行是因为两个 H3 任务无法同时装进内存，而
 不是因为速度差。
 
+## Windows 实验
+
+在 Windows 上用 ComfyUI 跑 MiniMax-H3——W4A8 DiT、Qwen3-VL-4B 加 ClipProj
+投影、Spectrum 预测、8 步加速 LoRA——同一提示词下画面比 vpipe 路径更好。它
+不是受支持的后端。配置、耗时和可能的原因见
+[h3-windows-comfy.zh-CN.md](h3-windows-comfy.zh-CN.md)。
+
 ## 适配器里固化的坑
 
 ### 帧网格
