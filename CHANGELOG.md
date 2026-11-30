@@ -15,6 +15,12 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   and `docs/h3-windows-comfy.md` (with a Chinese mirror) records the Windows
   8 GB experiment: model set, timings, and the candidate reasons its frames
   looked better than the vpipe path for the same prompt.
+- The bilingual-docs test now covers `docs/h3-windows-comfy.md`.
+- `tools/h3-comfy/run_h3.py` is type-checked with the rest of the tree,
+  rejects frame counts off the `17n+5` grid and dimensions that are not
+  multiples of 32 before submitting, and reports ComfyUI HTTP and connection
+  errors as one line instead of a traceback. `tests/test_h3_comfy.py` covers
+  the graph and the validation.
 
 ### Fixed
 

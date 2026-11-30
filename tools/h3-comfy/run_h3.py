@@ -16,13 +16,19 @@ import argparse
 import json
 import sys
 import time
+import urllib.error
 import urllib.request
 import uuid
+from typing import Any
 
 
-def build_prompt(args: argparse.Namespace) -> dict:
+class ComfyError(RuntimeError):
+    """A request to ComfyUI failed in a way the user can act on."""
+
+
+def build_prompt(args: argparse.Namespace) -> dict[str, Any]:
     # Node ids are kept identical to the published workflow for easy diffing.
-    graph = {
+    graph: dict[str, Any] = {
         "1": {
             "class_type": "UNETLoader",
             "inputs": {
@@ -164,19 +170,41 @@ def build_prompt(args: argparse.Namespace) -> dict:
                 "strength_model": args.lora_strength,
             },
         }
+    if args.t2v:
+        graph.pop("17", None)
+        graph.pop("18", None)
     return graph
 
 
-def post_json(url: str, payload: dict) -> dict:
+def validate_size(length: int, width: int, height: int) -> str | None:
+    """Return an error message when a size breaks MiniMax-H3's grid."""
+    if length % 17 != 5:
+        return f"--length must be on the 17n+5 grid (5, 22, ..., 124, 158); got {length}"
+    if width % 32 or height % 32:
+        return f"--width and --height must be multiples of 32; got {width}x{height}"
+    return None
+
+
+def post_json(url: str, payload: dict[str, Any]) -> dict[str, Any]:
     data = json.dumps(payload).encode()
     req = urllib.request.Request(url, data=data, headers={"content-type": "application/json"})
-    with urllib.request.urlopen(req, timeout=60) as resp:
-        return json.loads(resp.read())
+    return _read_json(req, url)
 
 
-def get_json(url: str) -> dict:
-    with urllib.request.urlopen(url, timeout=60) as resp:
-        return json.loads(resp.read())
+def get_json(url: str) -> dict[str, Any]:
+    return _read_json(url, url)
+
+
+def _read_json(target: str | urllib.request.Request, url: str) -> dict[str, Any]:
+    try:
+        with urllib.request.urlopen(target, timeout=60) as resp:
+            body: dict[str, Any] = json.loads(resp.read())
+            return body
+    except urllib.error.HTTPError as error:
+        detail = error.read().decode("utf-8", "replace")
+        raise ComfyError(f"HTTP {error.code} from {url}: {detail}") from error
+    except urllib.error.URLError as error:
+        raise ComfyError(f"cannot reach ComfyUI at {url}: {error.reason}") from error
 
 
 def main() -> int:
@@ -197,16 +225,23 @@ def main() -> int:
     parser.add_argument("--timeout", type=int, default=7200)
     parser.add_argument("--spectrum-debug", action="store_true")
     args = parser.parse_args()
+    problem = validate_size(args.length, args.width, args.height)
+    if problem:
+        parser.error(problem)
 
     prompt = build_prompt(args)
-    if args.t2v:
-        prompt.pop("17", None)
-        prompt.pop("18", None)
     client_id = uuid.uuid4().hex
-    result = post_json(f"{args.server}/prompt", {"prompt": prompt, "client_id": client_id})
-    prompt_id = result["prompt_id"]
-    print(f"queued prompt_id={prompt_id}", flush=True)
+    try:
+        result = post_json(f"{args.server}/prompt", {"prompt": prompt, "client_id": client_id})
+        prompt_id = result["prompt_id"]
+        print(f"queued prompt_id={prompt_id}", flush=True)
+        return _wait_for(args, prompt_id)
+    except ComfyError as error:
+        print(f"error: {error}", file=sys.stderr)
+        return 1
 
+
+def _wait_for(args: argparse.Namespace, prompt_id: str) -> int:
     started = time.time()
     last_note = 0.0
     while True:

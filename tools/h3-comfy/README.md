@@ -67,4 +67,6 @@ Useful flags:
 
 The script polls `/history` and prints the status and output paths when the job
 finishes. Outputs land in `ComfyUI/output/` (the graph uses `SaveVideo` with
-the `--prefix` you pass).
+the `--prefix` you pass). It rejects a frame count off the `17n+5` grid or
+dimensions that are not multiples of 32 before submitting, and prints a single
+line for a refused connection or an HTTP error.
