@@ -71,6 +71,32 @@ async def test_success_indexes_an_asset(
     assert assets[0].width == 832
 
 
+async def test_backend_runs_in_the_adapter_directory(
+    store: Store,
+    tmp_path: Path,
+    healthy_env: Environment,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    backend_dir = tmp_path / "backend"
+    backend_dir.mkdir()
+    adapter = FakeAdapter(
+        command=[sys.executable, "-c", "import os; print(os.getcwd())"],
+        cwd=backend_dir,
+    )
+    monkeypatch.setattr(
+        "siliconreel.worker.probe_video",
+        lambda _path: MediaInfo(832, 480, 56, 2.33, 4096, 24.0),
+    )
+    job = store.create_job(_request())
+
+    result = await _worker(store, adapter, tmp_path, healthy_env).process_next()
+
+    assert result is not None and result.status is JobStatus.DONE
+    log = (tmp_path / "work" / f"{job.id}.log").read_text()
+    printed = Path(log.strip().splitlines()[-1])
+    assert printed.resolve() == backend_dir.resolve()
+
+
 async def test_blocked_job_never_runs(store: Store, tmp_path: Path) -> None:
     env = Environment(
         free_disk_gb=1.0,

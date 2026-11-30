@@ -36,6 +36,7 @@ Linux 上的数据目录是 `$XDG_DATA_HOME/siliconreel`，未设置时回退到
 | `SILICONREEL_H3_KEY` | `local/MiniMax-H3-FL2VA-bf16enc` | 在 vpipe 中登记的模型键 |
 | `SILICONREEL_H3_DIT` | `~/Models/minimax-h3/s3_w4a8_fixed.safetensors` | 量化后的 33B DiT |
 | `SILICONREEL_H3_ENCODER` | `~/Models/minimax-h3/qwen3vl_32b_minimax_h3_bf16.safetensors` | 文本编码器（bf16） |
+| `SILICONREEL_H3_PIPELINES` | `~/Models/minimax-h3` | 存放 `.vpipeline` 文件与 vpipe 模型注册表（`data.mdb`）的目录。vpipe 会相对当前目录解析两者，因此后端在此目录下运行，适配器也传绝对管线路径 |
 | `SILICONREEL_H3_CODEC` | `h264_videotoolbox` | |
 | `SILICONREEL_H3_BITRATE` | `12000000` | 比特/秒；编码器默认码率对 832×480 太低 |
 | `SILICONREEL_H3_I8_GEMM` | `false` | 只在 M5 级硬件上有收益；M4 上是空开关 |
@@ -77,6 +78,7 @@ export SILICONREEL_DATA_DIR="$HOME/Videos/siliconreel"
 export SILICONREEL_VPIPE="/Applications/Vpipe Manager.app/Contents/Helpers/vpipe"
 export SILICONREEL_H3_DIT="$HOME/Models/minimax-h3/s3_w4a8_fixed.safetensors"
 export SILICONREEL_H3_ENCODER="$HOME/Models/minimax-h3/qwen3vl_32b_minimax_h3_bf16.safetensors"
+export SILICONREEL_H3_PIPELINES="$HOME/Models/minimax-h3"
 export SILICONREEL_LTX_MODEL="$HOME/Models/ltx-2.5-mlx-q4"
 export SILICONREEL_LANG=zh-CN
 

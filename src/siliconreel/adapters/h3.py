@@ -10,6 +10,12 @@ Two details that cost us hours and are now encoded here:
   M4 Pro they are no-ops, so the flag stays off by default.
 * ``save-video`` needs an explicit bitrate: the default ``h264_videotoolbox``
   path lands around 2 Mbps, which visibly crushes 832x480 detail.
+* ``vpipe`` resolves both a bare pipeline name and its model registry
+  (``data.mdb``) against the *current* directory, while the worker runs each
+  job in a scratch directory. The adapter therefore passes an absolute
+  pipeline path and runs the backend from the pipelines directory, and
+  preflight reports a missing pipeline instead of letting vpipe fail with
+  ``cannot read file``.
 """
 
 from __future__ import annotations
@@ -28,11 +34,12 @@ from siliconreel.adapters.base import (
     path_issue,
 )
 from siliconreel.host import Platform
-from siliconreel.models import GenerationRequest, Issue, Mode, ModelSpec
+from siliconreel.models import GenerationRequest, Issue, Mode, ModelSpec, make_issue
 
 DEFAULT_VPIPE = Path("/Applications/Vpipe Manager.app/Contents/Helpers/vpipe")
 DEFAULT_DIT = Path("~/Models/minimax-h3/s3_w4a8_fixed.safetensors")
 DEFAULT_ENCODER = Path("~/Models/minimax-h3/qwen3vl_32b_minimax_h3_bf16.safetensors")
+DEFAULT_PIPELINES = Path("~/Models/minimax-h3")
 
 T2V_PIPELINE = "minimax-h3-text-to-video.vpipeline"
 I2V_PIPELINE = "minimax-h3-first-frame-to-video.vpipeline"
@@ -55,6 +62,7 @@ class H3Config:
     registry_key: str = DEFAULT_KEY
     dit: Path = DEFAULT_DIT
     encoder: Path = DEFAULT_ENCODER
+    pipelines: Path = DEFAULT_PIPELINES
     codec: str = DEFAULT_CODEC
     bitrate: int = DEFAULT_BITRATE
     i8_gemm: bool = DEFAULT_I8_GEMM
@@ -66,6 +74,7 @@ class H3Config:
             registry_key=env_str("SILICONREEL_H3_KEY", DEFAULT_KEY),
             dit=env_path("SILICONREEL_H3_DIT", DEFAULT_DIT),
             encoder=env_path("SILICONREEL_H3_ENCODER", DEFAULT_ENCODER),
+            pipelines=env_path("SILICONREEL_H3_PIPELINES", DEFAULT_PIPELINES),
             codec=env_str("SILICONREEL_H3_CODEC", DEFAULT_CODEC),
             bitrate=env_int("SILICONREEL_H3_BITRATE", DEFAULT_BITRATE),
             i8_gemm=env_bool("SILICONREEL_H3_I8_GEMM", DEFAULT_I8_GEMM),
@@ -106,15 +115,38 @@ class H3Adapter(BaseAdapter):
             executable_issue(str(self._config.vpipe), env_var="SILICONREEL_VPIPE"),
             path_issue(self._config.dit, env_var="SILICONREEL_H3_DIT"),
             path_issue(self._config.encoder, env_var="SILICONREEL_H3_ENCODER"),
+            self._pipeline_issue(T2V_PIPELINE),
+            self._pipeline_issue(I2V_PIPELINE),
         ]
         return [item for item in issues if item is not None]
 
+    def _pipeline_issue(self, filename: str) -> Issue | None:
+        path = self._config.pipelines.expanduser() / filename
+        if path.is_file():
+            return None
+        return make_issue(
+            "missing_pipeline",
+            "issue.missing_pipeline",
+            path=str(path),
+            env="SILICONREEL_H3_PIPELINES",
+        )
+
+    def working_directory(self) -> Path | None:
+        """vpipe reads its model registry from ``data.mdb`` in the cwd.
+
+        ``register.sh`` creates that registry beside the pipelines, so the
+        backend must run there; otherwise ``model-select`` cannot resolve the
+        registry key and the tokenizer load fails.
+        """
+        return self._config.pipelines.expanduser()
+
     def build_command(self, request: GenerationRequest, context: RunContext) -> list[str]:
-        pipeline = T2V_PIPELINE if request.mode is Mode.T2V else I2V_PIPELINE
+        filename = T2V_PIPELINE if request.mode is Mode.T2V else I2V_PIPELINE
+        pipeline = self._config.pipelines.expanduser() / filename
         command = [
             str(self._config.vpipe.expanduser()),
             "--launch",
-            pipeline,
+            str(pipeline),
             "--stage-cfg",
             f"text-prompt::text={request.prompt}",
             "--stage-cfg",

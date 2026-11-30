@@ -62,6 +62,7 @@ uv pip install -e ".[dev]"
 export SILICONREEL_VPIPE="/Applications/Vpipe Manager.app/Contents/Helpers/vpipe"
 export SILICONREEL_H3_DIT="$HOME/Models/minimax-h3/s3_w4a8_fixed.safetensors"
 export SILICONREEL_H3_ENCODER="$HOME/Models/minimax-h3/qwen3vl_32b_minimax_h3_bf16.safetensors"
+export SILICONREEL_H3_PIPELINES="$HOME/Models/minimax-h3"   # 存放 .vpipeline 文件
 export SILICONREEL_LTX_MODEL="$HOME/Models/ltx-2.5-mlx-q4"
 ```
 

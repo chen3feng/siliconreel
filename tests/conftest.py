@@ -53,6 +53,7 @@ class FakeAdapter:
     verify: list[Issue] = field(default_factory=list)
     command: list[str] = field(default_factory=lambda: [sys.executable, "-c", "pass"])
     progress: list[Progress] = field(default_factory=list)
+    cwd: Path | None = None
 
     def spec(self) -> ModelSpec:
         return self.model_spec
@@ -62,6 +63,9 @@ class FakeAdapter:
 
     def build_command(self, request: GenerationRequest, context: RunContext) -> list[str]:
         return [*self.command, str(context.output_path)]
+
+    def working_directory(self) -> Path | None:
+        return self.cwd
 
     def parse_progress(self, line: str) -> Progress | None:
         return self.progress.pop(0) if self.progress else None

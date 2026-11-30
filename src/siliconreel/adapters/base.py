@@ -28,25 +28,49 @@ from siliconreel.models import (
     make_issue,
 )
 
-#: Fraction of a job attributed to each coarse stage. Denoising spans 0.10-0.90.
-STAGE_BASE: dict[str, float] = {
-    "loading": 0.02,
-    "encoding": 0.05,
-    "denoising": 0.10,
-    "decoding": 0.93,
-    "muxing": 0.97,
+#: Fraction of a job attributed to each coarse stage, and how much of the bar
+#: that stage may fill: ``(floor, span)``. Denoising owns 0.10-0.90.
+STAGE_RANGE: dict[str, tuple[float, float]] = {
+    "loading": (0.02, 0.03),
+    "encoding": (0.05, 0.05),
+    "denoising": (0.10, 0.80),
+    "decoding": (0.93, 0.04),
+    "muxing": (0.97, 0.02),
 }
 
-_STAGE_MARKERS: tuple[tuple[str, tuple[str, ...]], ...] = (
-    ("decoding", ("decod",)),
-    ("muxing", ("saved to", "muxing", "save-video")),
-    ("encoding", ("encoding prompt", "encode prompt")),
-    ("denoising", ("denois",)),
-    ("loading", ("loading",)),
+#: vpipe's explicit progress line: ``[PROGRESS] 10% of 'denoise' completed``.
+_PROGRESS_LINE = re.compile(r"\[PROGRESS\]\s+(\d{1,3})%\s+of\s+'([^']+)'", re.IGNORECASE)
+
+#: A stage banner starts with the stage name, optionally after ``[``.
+#: Substring matching is not enough: vpipe prints ``AudioVaeDecodeStage`` and
+#: ``'vae-decode'`` in setup lines long before decoding starts.
+_STAGE_BANNER = re.compile(
+    r"^\[?(loading|encoding|denoising|decoding|muxing)\b|^saved to\b",
+    re.IGNORECASE,
 )
 
 _PERCENT = re.compile(r"(\d{1,3})\s*%")
 _STEP = re.compile(r"(?<![\d.])(\d{1,4})\s*/\s*(\d{1,4})(?![\d.])")
+
+
+def _stage_for_name(name: str) -> str | None:
+    """Map a backend's stage label (``denoise``, ``vae decode``) to ours."""
+    lowered = name.strip().lower()
+    for stage, stems in (
+        ("denoising", ("denois",)),
+        ("decoding", ("decod",)),
+        ("encoding", ("encod",)),
+        ("muxing", ("mux", "sav")),
+        ("loading", ("load",)),
+    ):
+        if any(stem in lowered for stem in stems):
+            return stage
+    return None
+
+
+def _scaled(stage: str, percent: float) -> float:
+    floor, span = STAGE_RANGE[stage]
+    return floor + span * percent
 
 
 @dataclass(slots=True)
@@ -70,15 +94,23 @@ class ProgressState:
     fraction: float = 0.0
 
     def advance(self, line: str) -> Progress | None:
-        lowered = line.lower()
+        explicit = _PROGRESS_LINE.search(line)
+        if explicit is not None:
+            stage = _stage_for_name(explicit.group(2))
+            if stage is None:
+                return None
+            self._enter(stage)
+            value = min(100, int(explicit.group(1))) / 100.0
+            self.fraction = max(self.fraction, _scaled(stage, value))
+            return Progress(self.fraction, f"stage.{stage}", line.strip())
+
+        banner = _STAGE_BANNER.match(line)
         stage_changed = False
-        for stage, markers in _STAGE_MARKERS:
-            if any(marker in lowered for marker in markers):
-                if stage != self.stage:
-                    self.stage = stage
-                    self.fraction = max(self.fraction, STAGE_BASE[stage])
-                    stage_changed = True
-                break
+        if banner is not None:
+            stage = _stage_for_name(banner.group(0))
+            if stage is not None and stage != self.stage:
+                self._enter(stage)
+                stage_changed = True
 
         if not self.stage:
             return None
@@ -86,10 +118,7 @@ class ProgressState:
         percent = _PERCENT.search(line)
         if percent is not None:
             value = min(100, int(percent.group(1))) / 100.0
-            if self.stage == "denoising":
-                self.fraction = max(self.fraction, 0.10 + 0.80 * value)
-            else:
-                self.fraction = max(self.fraction, STAGE_BASE[self.stage])
+            self.fraction = max(self.fraction, _scaled(self.stage, value))
             return Progress(self.fraction, f"stage.{self.stage}", line.strip())
 
         if self.stage == "denoising":
@@ -97,12 +126,16 @@ class ProgressState:
             if step is not None:
                 done, total = int(step.group(1)), int(step.group(2))
                 if 0 < total <= 500 and done <= total:
-                    self.fraction = max(self.fraction, 0.10 + 0.80 * done / total)
+                    self.fraction = max(self.fraction, _scaled("denoising", done / total))
                     return Progress(self.fraction, "stage.denoising", line.strip())
 
         if stage_changed:
             return Progress(self.fraction, f"stage.{self.stage}", line.strip())
         return None
+
+    def _enter(self, stage: str) -> None:
+        self.stage = stage
+        self.fraction = max(self.fraction, STAGE_RANGE[stage][0])
 
 
 class ModelAdapter(Protocol):
@@ -118,6 +151,10 @@ class ModelAdapter(Protocol):
 
     def build_command(self, request: GenerationRequest, context: RunContext) -> list[str]:
         """Full argv for one render, output included."""
+        ...
+
+    def working_directory(self) -> Path | None:
+        """Where the backend must run, or ``None`` for the job's work dir."""
         ...
 
     def parse_progress(self, line: str) -> Progress | None:
@@ -139,6 +176,10 @@ class BaseAdapter:
 
     def parse_progress(self, line: str) -> Progress | None:
         return self._progress.advance(line)
+
+    def working_directory(self) -> Path | None:
+        """Most backends are happy in the job's scratch directory."""
+        return None
 
     def verify_output(self, path: Path, request: GenerationRequest) -> list[Issue]:
         return verify_video(path, request.frames, ffprobe=self.ffprobe)

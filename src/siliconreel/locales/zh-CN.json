@@ -49,6 +49,7 @@
   "issue.on_battery": "正在使用电池。长任务可能因休眠中断；条件允许请插电。",
   "issue.missing_binary": "找不到 {binary}。请安装，或用环境变量 {env} 指定路径。",
   "issue.missing_model": "模型文件缺失：{path}。",
+  "issue.missing_pipeline": "找不到 vpipe 管线：{path}。请用环境变量 {env} 指向它所在的目录。",
   "issue.missing_image": "首帧图片不存在：{path}。",
   "issue.image_required": "图生视频需要提供首帧图片。",
   "issue.image_unreadable": "首帧图片无法读取：{path}。",

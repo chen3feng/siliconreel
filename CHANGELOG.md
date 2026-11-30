@@ -4,6 +4,27 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project
 adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- `SILICONREEL_H3_PIPELINES` points at the directory holding the `.vpipeline`
+  files and the vpipe model registry (`data.mdb`). Preflight reports a missing
+  pipeline as a blocking issue instead of letting vpipe fail mid-job.
+
+### Fixed
+
+- H3 jobs failed immediately with `vpipe: cannot read file`, then with a
+  tokenizer lookup under the registry key. vpipe resolves both the pipeline
+  name and its model registry against the current directory, and the worker
+  ran every job in the scratch directory. The adapter now passes an absolute
+  pipeline path and runs vpipe from the pipelines directory.
+- The progress bar jumped to 93% while H3 was still loading models: any line
+  containing `decod` (such as `AudioVaeDecodeStage`) counted as the decoding
+  stage. The parser now uses vpipe's `[PROGRESS] N% of '<stage>'` lines and
+  only accepts stage banners that start with the stage name; decoding fills
+  93-97% and muxing 97-99% instead of pinning the bar.
+
 ## [0.2.0] - 2026-11-29
 
 ### Added

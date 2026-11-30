@@ -37,6 +37,7 @@ On Linux the data directory is `$XDG_DATA_HOME/siliconreel`, falling back to
 | `SILICONREEL_H3_KEY` | `local/MiniMax-H3-FL2VA-bf16enc` | Registry key registered with vpipe |
 | `SILICONREEL_H3_DIT` | `~/Models/minimax-h3/s3_w4a8_fixed.safetensors` | Quantised 33B DiT |
 | `SILICONREEL_H3_ENCODER` | `~/Models/minimax-h3/qwen3vl_32b_minimax_h3_bf16.safetensors` | Text encoder (bf16) |
+| `SILICONREEL_H3_PIPELINES` | `~/Models/minimax-h3` | Directory holding the `.vpipeline` files and the vpipe model registry (`data.mdb`). vpipe resolves both against the cwd, so the backend runs there and the adapter passes an absolute pipeline path |
 | `SILICONREEL_H3_CODEC` | `h264_videotoolbox` | |
 | `SILICONREEL_H3_BITRATE` | `12000000` | Bits per second; the codec default is too low for 832×480 |
 | `SILICONREEL_H3_I8_GEMM` | `false` | Only helps on M5-class hardware; no-op on M4 |
@@ -78,6 +79,7 @@ export SILICONREEL_DATA_DIR="$HOME/Videos/siliconreel"
 export SILICONREEL_VPIPE="/Applications/Vpipe Manager.app/Contents/Helpers/vpipe"
 export SILICONREEL_H3_DIT="$HOME/Models/minimax-h3/s3_w4a8_fixed.safetensors"
 export SILICONREEL_H3_ENCODER="$HOME/Models/minimax-h3/qwen3vl_32b_minimax_h3_bf16.safetensors"
+export SILICONREEL_H3_PIPELINES="$HOME/Models/minimax-h3"
 export SILICONREEL_LTX_MODEL="$HOME/Models/ltx-2.5-mlx-q4"
 export SILICONREEL_LANG=zh-CN
 

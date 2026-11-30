@@ -43,6 +43,7 @@ def _h3(tmp_path: Path) -> H3Adapter:
             vpipe=tmp_path / "vpipe",
             dit=tmp_path / "dit.safetensors",
             encoder=tmp_path / "enc.safetensors",
+            pipelines=tmp_path,
         )
     )
 
@@ -54,7 +55,7 @@ def test_h3_t2v_command(tmp_path: Path) -> None:
     command = _h3(tmp_path).build_command(request, _ctx(tmp_path))
 
     assert command[0] == str(tmp_path / "vpipe")
-    assert "minimax-h3-text-to-video.vpipeline" in command
+    assert command[2] == str(tmp_path / "minimax-h3-text-to-video.vpipeline")
     assert _stage(command, "text-prompt::text") == "a fox"
     assert _stage(command, "generate-video::frames") == "56"
     assert _stage(command, "generate-video::steps") == "16"
@@ -64,11 +65,16 @@ def test_h3_t2v_command(tmp_path: Path) -> None:
     assert _stage(command, "generate-video::dit_dir") == str(tmp_path / "dit.safetensors")
 
 
+def test_h3_runs_from_the_pipelines_directory(tmp_path: Path) -> None:
+    # vpipe finds its model registry (data.mdb) in the cwd.
+    assert _h3(tmp_path).working_directory() == tmp_path
+
+
 def test_h3_i2v_adds_the_keyframe(tmp_path: Path) -> None:
     image = tmp_path / "first.png"
     request = GenerationRequest(model="h3", mode=Mode.I2V, prompt="turn", image=str(image))
     command = _h3(tmp_path).build_command(request, _ctx(tmp_path))
-    assert "minimax-h3-first-frame-to-video.vpipeline" in command
+    assert command[2] == str(tmp_path / "minimax-h3-first-frame-to-video.vpipeline")
     assert _stage(command, "load-image::url") == str(image)
 
 
@@ -84,11 +90,13 @@ def test_h3_i2v_without_image_raises(tmp_path: Path) -> None:
 
 def test_h3_reports_missing_files(tmp_path: Path) -> None:
     codes = {item.code for item in _h3(tmp_path).environment_issues()}
-    assert codes == {"missing_binary", "missing_model"}
+    assert codes == {"missing_binary", "missing_model", "missing_pipeline"}
 
     (tmp_path / "vpipe").write_text("#!/bin/sh\n")
     (tmp_path / "dit.safetensors").write_bytes(b"x")
     (tmp_path / "enc.safetensors").write_bytes(b"x")
+    (tmp_path / "minimax-h3-text-to-video.vpipeline").write_text("{}")
+    (tmp_path / "minimax-h3-first-frame-to-video.vpipeline").write_text("{}")
     assert _h3(tmp_path).environment_issues() == []
 
 
@@ -151,6 +159,33 @@ def test_progress_parsing_is_monotonic(tmp_path: Path) -> None:
 def test_progress_ignores_unrelated_lines(tmp_path: Path) -> None:
     adapter = LTXAdapter(LTXConfig(executable="x", model=tmp_path))
     assert adapter.parse_progress("random noise") is None
+
+
+def test_vpipe_progress_ignores_setup_lines(tmp_path: Path) -> None:
+    adapter = _h3(tmp_path)
+
+    # Setup lines mention decode stages long before decoding starts; matching
+    # "decod" as a substring used to jump the bar to 93% during model load.
+    assert (
+        adapter.parse_progress(
+            "[INFO] AudioVaeDecodeStage('audio-vae-decode'): minimax-h3 audio VAE loaded"
+        )
+        is None
+    )
+    assert (
+        adapter.parse_progress(
+            "[INFO] memory-plan: over 9 stages (vae-decode 4623 MB, audio-vae-decode 577 MB)"
+        )
+        is None
+    )
+
+    denoise = adapter.parse_progress("[PROGRESS] 10% of 'denoise' completed at 17:48:19 (80/800)")
+    assert denoise is not None and denoise.stage_key == "stage.denoising"
+    assert 0.17 < denoise.fraction < 0.19
+
+    decode = adapter.parse_progress("[PROGRESS] 50% of 'vae decode' completed at 18:02:17 (18/36)")
+    assert decode is not None and decode.stage_key == "stage.decoding"
+    assert 0.94 < decode.fraction < 0.96
 
 
 # ---------------------------------------------------------------- verification

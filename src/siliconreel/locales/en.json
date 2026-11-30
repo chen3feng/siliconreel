@@ -49,6 +49,7 @@
   "issue.on_battery": "Running on battery. Long renders may be interrupted by sleep; plug in if you can.",
   "issue.missing_binary": "Cannot find {binary}. Install it or point {env} at it.",
   "issue.missing_model": "Model files are missing at {path}.",
+  "issue.missing_pipeline": "The vpipe pipeline is missing at {path}. Point {env} at the directory that contains it.",
   "issue.missing_image": "The first-frame image does not exist: {path}.",
   "issue.image_required": "Image-to-video needs a first-frame image.",
   "issue.image_unreadable": "The first-frame image cannot be read: {path}.",

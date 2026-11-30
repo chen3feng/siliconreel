@@ -303,7 +303,7 @@ class Worker:
                     *command,
                     stdout=asyncio.subprocess.PIPE,
                     stderr=asyncio.subprocess.STDOUT,
-                    cwd=str(self._work_dir),
+                    cwd=str(adapter.working_directory() or self._work_dir),
                     creationflags=subprocess_creation_flags(),
                 )
                 self._processes[job.id] = process

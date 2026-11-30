@@ -13,7 +13,7 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
-from siliconreel.adapters.base import STAGE_BASE
+from siliconreel.adapters.base import STAGE_RANGE
 from siliconreel.i18n import SUPPORTED_LOCALES, catalog_keys
 from siliconreel.models import JobStatus, Mode
 
@@ -60,7 +60,7 @@ def test_runtime_keys_exist() -> None:
         assert f"status.{status.value}" in known
     for mode in Mode:
         assert f"mode.{mode.value}" in known
-    for stage in STAGE_BASE:
+    for stage in STAGE_RANGE:
         assert f"stage.{stage}" in known
     for extra in ("stage.upscaling", "stage.verifying", "stage.done"):
         assert extra in known
